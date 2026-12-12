@@ -2,7 +2,7 @@ $title Game-theoretical Integrated Cogeneration Model (GICM)
 $onText
 Changelog:
 20/11/2026
-v2.0
+
 1. RP4 electricity tariff (TNB, effective 1 Jul 2025 - 31 Dec 2027) included:
    Co-Generator, Non-Domestic Medium Voltage ToU, applied to each energy hub (facility account).
    - Energy: peak 0.3132 RM/kWh, off-peak 0.2723 RM/kWh (Tariff sheet).
@@ -30,7 +30,7 @@ v2.0
 13. Explicit gdxxrw ranges matching GICMTable_RP4.xlsx. Weekend demands (Dh_WE, De_WE) are read as tdwe
     from TimeData!M2:P74, because TimeData columns E:K hold the load-generation helper columns.
     Tariff sheet: TariffE_WE (G), TariffE__WE (H); FinancialData: DWD (J), DWE (K); Grid: Cap, Net, Retail (D:F).
-v2.1 (02/12/2026) - changes marked "*v2.1" in the code
+(02/12/2026) - changes marked "*" in the code
 14. [FIX] Inter-park tariff labels: the code read tariff(t,'TariffE_') and tariff(t,'TariffE__WE'), which do
     not exist in GICMTable_RP4.xlsx (Tariff sheet columns are IPTariff and IPTariff_WE). The model did not
     compile (error 116, label unknown). Now reads IPTariff / IPTariff_WE.
@@ -51,15 +51,15 @@ v2.1 (02/12/2026) - changes marked "*v2.1" in the code
 19. [NEW] Stage 2: cooperative game (Maali, 2009; Eq. 2.14-2.18): strategic weight Wf, then the LP
     max lambda s.t. CSAll(f) >= lambda*Wf(f), CSAll(f) >= TS(f), sum CSAll(f) = TS(C7). Core check added
     (r_core), and a variant ALLOCC that also imposes the core conditions of C4..C6 (r_allocc).
-20. [NEW] Optional data include for runs without GDXXRW (Linux): gams GICM_final.gms --datainc=data.inc
+20. [NEW] Optional data include for runs without GDXXRW (Linux): gams GICM.gms --datainc=GICM_data.inc
     Optional single-case runs: --hs=Base --cl=C7 (default: all scenarios and coalitions).
 21. Hourly/hub reports (r_obj, r_elec, ...) are for the Base grand coalition C7 with CHP.
 22. [FIX] Up to four boilers of each type per hub (bmax = 4; five in scenario SB). With the three of the
     Boiler sheet, EH1 cannot meet its peak heat demand of 4,065 kW without CHP (boiler maximum
     3 x (400 + 350 + 450) = 3,600 kW), so the case without CHP is infeasible. In SB (EH1 ratio 2.5) the
     peak heat demand of EH1 is 5,082 kW, above 4 x 1,200 = 4,800 kW, so five are allowed in SB.
-v3.0 (11/12/2026) - changes marked "*v3.0" in the code; base: the file used for the 7 Dec runs
-    (GICM_final_patched.gms = GICM_final.gms v2.1 + $onImplicitAssign + al4 with sum(hsN, r_TS(hsN,cl))).
+(11/12/2026) - changes marked "*" in the code. Base: the file used for the 7 Dec runs,
+    with $onImplicitAssign and al4 using sum(hsN, r_TS(hsN,cl)).
 23. [CHANGE] Transformers removed (set tr, Transformer sheet, n_tr, out_tr, Eg_tr, investment, O&M, equations
     eb7, unit1-unit3, unit13, results r_tr and the tr entries of r_des/r_select). Replaced by a fixed grid
     interface with efficiency GIeff = 0.98 (Grid sheet): Ep1 = GIeff x Eg (eb2). No capacity limit and no cost.
@@ -73,13 +73,13 @@ v3.0 (11/12/2026) - changes marked "*v3.0" in the code; base: the file used for 
     Peak heat demand of EH1: Base 3,953.6 kW (> 3,600 kW, so bmax = 4 is still needed), SB 4,942 kW
     (> 4,800 kW, so bmax = 5 is still needed in SB); SA peak of EH2: 3,700 kW (bmax = 4). The minimum heat
     demand of EH2 is 19.5% of its peak (item 17: below the 20% boiler minimum load, so ESS stays allowed without CHP).
-25. [CHANGE] Clean input file GICM_input_v3.xlsx (only the data read by the model; weekend demand in sheet
-    TimeData_WE); include file for runs without GDXXRW: gams GICM_final_v3.gms --datainc=GICM_data_v3.inc
-Input file: GICM_input_v3.xlsx
+25. [CHANGE] Clean input file GICM_input.xlsx (only the data read by the model; weekend demand in sheet
+    TimeData_WE); include file for runs without GDXXRW: gams GICM.gms --datainc=GICM_data.inc
+Input file: GICM_input.xlsx
 $offText
 $onImplicitAssign
 option mip = HiGHS;
-*v2.1 [16] proven optimum
+*[16] proven optimum
 option optcr = 0;
 option reslim = 1e6;
 $onecho > GICM_input1.txt
@@ -108,7 +108,7 @@ Sets
     c       'chp'               / c1*c3     /
     eh      'energy hub'        / eh1*eh3   /
 ;
-*v2.1 [20] data from include file (Linux runs) or from Excel via GDXXRW (Windows)
+*[20] data from include file (Linux runs) or from Excel via GDXXRW (Windows)
 $ifThen set datainc
 $include %datainc%
 $else
@@ -121,14 +121,13 @@ Parameters
     b_data(b,*), chp_data(c,*)                  'unit data'
     ees_data(*,*)                               'ees data'
 ;
-$call GDXXRW i=GICM_input_v3.xlsx o=GICM_input_v3.gdx trace=3 @GICM_input1.txt
-$if errorlevel 1 $abort 'GDXXRW failed to read GICM_input_v3.xlsx'
-$gdxin GICM_input_v3.gdx
+$call GDXXRW i=GICM_input.xlsx o=GICM_input.gdx trace=3 @GICM_input1.txt
+$if errorlevel 1 $abort 'GDXXRW failed to read GICM_input.xlsx'
+$gdxin GICM_input.gdx
 $load td tdwe fd grid tariff b_data chp_data ees_data
 $gdxin
 ;
 $endIf
-
 
 Scalar
 *ESS
@@ -153,10 +152,10 @@ abort$(abs(sum(d, w(d)) - fd('AOD')) > 1e-6) 'DWD + DWE must equal AOD';
 De(eh,'wd',t) = td(eh,t,'De');  De(eh,'we',t) = tdwe(eh,t,'De_WE');
 Dh(eh,'wd',t) = td(eh,t,'Dh');  Dh(eh,'we',t) = tdwe(eh,t,'Dh_WE');
 TE('wd',t)   = tariff(t,'TariffE');   TE('we',t)   = tariff(t,'TariffE_WE');
-*v2.1 [14] inter-park tariff columns of GICMTable_RP4.xlsx are IPTariff and IPTariff_WE
+*[14] inter-park tariff columns of GICMTable_RP4.xlsx are IPTariff and IPTariff_WE
 TP2P('wd',t) = tariff(t,'IPTariff');  TP2P('we',t) = tariff(t,'IPTariff_WE');
 TNG(t)       = tariff(t,'TariffNG');
-*v2.1 [22] boiler MaxUnit is set per heat-to-power scenario in the coalition loop (bmax: 4, or 5 in SB)
+*[22] boiler MaxUnit is set per heat-to-power scenario in the coalition loop (bmax: 4, or 5 in SB)
 abort$(sum((d,t), TP2P(d,t)) = 0) 'Tariff: inter-park columns IPTariff / IPTariff_WE missing or empty';
 abort$(sum((eh,t), De(eh,'we',t)) = 0) 'TimeData: weekend demand column De_WE missing or empty';
 abort$(sum(t, TE('we',t)*TP2P('we',t)) = 0) 'Tariff: weekend columns TariffE_WE / IPTariff_WE missing or empty';
@@ -191,7 +190,7 @@ SOCE_0=ees_data('Bat','LimitRatio')*ees_data('Bat','Max')
 ;Ech.lo(eh,d,t)=0
 ;Edch.up(eh,d,t)=ees_data('Bat','LimitRatio')*ees_data('Bat','Max')
 ;Edch.lo(eh,d,t)=0
-*v2.1 [15] fix the end-of-day SOC after the .up/.lo bounds (previously overwritten)
+*[15] fix the end-of-day SOC after the .up/.lo bounds (previously overwritten)
 ;SOCE.fx(eh,d,'t24')=SOCE_0
 ;SOCH_0=ees_data('TES','LimitRatio')*ees_data('TES','Max')
 ;SOCH.up(eh,d,t)=ees_data('TES','Max')
@@ -215,7 +214,7 @@ Equation
 *objective function (RM/y)
 obj1.. TAC =e= CRF*TIC + TOM + TUC + TCC;
 *financial (annual values: daily costs weighted by days per year of each day type)
-*v3.0 [23] no transformer investment or O&M (fixed grid interface, no cost)
+*[23] no transformer investment or O&M (fixed grid interface, no cost)
 fin1(eh).. TIC_(eh) =e= sum(b, b_data(b,'IC')*n_b(eh,b)) + sum(c, chp_data(c,'IC')*n_chp(eh,c)) + ees_data('Bat','IC')*Bat_on(eh) + ees_data('TES','IC')*TES_on(eh);
 fin2.. TIC =e= sum(eh, TIC_(eh));
 fin3(eh).. TOM_(eh) =e= sum(d, w(d)*( sum((b,t), b_data(b,'OMC')*out_b(eh,b,d,t)) + sum((c,t), chp_data(c,'OMC')*(out_chpe(eh,c,d,t)+out_chph(eh,c,d,t))) ));
@@ -236,7 +235,7 @@ grid7(eh,d,t).. Bat_on(eh) =g= IEdch(eh,d,t);
 grid8(eh,d,t).. TES_on(eh) =g= IHdch(eh,d,t);
 *energy balance
 eb1(eh,d,t).. De(eh,d,t) + Ech(eh,d,t) + Eexp(eh,d,t) =e= Edch(eh,d,t) + Ep1(eh,d,t) + Ep2(eh,d,t) + Eimp(eh,d,t);
-*v3.0 [23] fixed grid interface: delivered electricity = GIeff x grid import
+*[23] fixed grid interface: delivered electricity = GIeff x grid import
 eb2(eh,d,t).. Ep1(eh,d,t) =e= grid('GIeff')*Eg(eh,d,t);
 eb3(eh,d,t).. sum(c, out_chpe(eh,c,d,t)) =e= Ep2(eh,d,t);
 eb4(eh,d,t).. Dh(eh,d,t) + Hch(eh,d,t) =e= Hdch(eh,d,t) + Hp1(eh,d,t) + Hp2(eh,d,t);
@@ -284,7 +283,7 @@ Parameter
     r_select(eh,*,*)
 ;
 Set objcol 'park totals' / GridEnergy, NGcost, P2Pnet, MDcharge, StdbyCap, StdbyCharge, Retail, Eg_MWh, Eimp_MWh, Eexp_MWh, NG_MWh /;
-*v2.1 [17]-[19] Stage 1: coalitions x {without CHP, with CHP} x heat-to-power scenarios; Stage 2: allocation
+*[17]-[19] Stage 1: coalitions x {without CHP, with CHP} x heat-to-power scenarios; Stage 2: allocation
 Sets
     cl      'coalition'                 / C1*C7 /
     hs      'heat-to-power scenario'    / Base 'EH1 2.0, EH2 1.5, EH3 1.0'
@@ -311,7 +310,7 @@ Table hpr(hs,eh) 'heat-to-power ratio of each hub'
     SA   1.5  2.0  1.0
     SB   2.5  1.5  1.0
 ;
-Parameter bmax(hs) 'v2.1 [22] maximum number of boilers of each type per hub' / Base 4, SA 4, SB 5 /;
+Parameter bmax(hs) '[22] maximum number of boilers of each type per hub' / Base 4, SA 4, SB 5 /;
 $if not set cl $set cl ''
 $if not set hs $set hs ''
 $ifThen "%cl%" == ""
@@ -353,7 +352,7 @@ loop(hsrun(hs),
       else
         n_chp.lo(eh,c) = 0;  n_chp.up(eh,c) = chp_data(c,'MaxUnit');
       );
-*     v2.1 [17] the TAC without CHP of a coalition is the sum of the stand-alone TAC without CHP of its
+*     [17] the TAC without CHP of a coalition is the sum of the stand-alone TAC without CHP of its
 *     members (current practice: each facility alone, no CHP), so it is solved for C1..C3 only
       if(sameas(mo,'noCHP') and sum(eh2, cm(cl,eh2)) > 1,
         r_coal(hs,cl,mo,'TAC') = sum((cl2,eh)$(cm(cl,eh) and cm(cl2,eh) and sum(eh2, cm(cl2,eh2)) = 1),
@@ -380,7 +379,7 @@ loop(hsrun(hs),
       r_des(hs,cl,mo,eh,c)$act(eh)  = n_chp.l(eh,c);
       r_des(hs,cl,mo,eh,'Bat')$act(eh) = Bat_on.l(eh);
       r_des(hs,cl,mo,eh,'TES')$act(eh) = TES_on.l(eh);
-      abort$(GICM.modelstat <> 1) 'v2.1: a coalition was not solved to proven optimality', r_coal;
+      abort$(GICM.modelstat <> 1) 'a coalition was not solved to proven optimality', r_coal;
       );
 *     hourly and hub reports for the Base grand coalition with CHP
       if(sameas(hs,'Base') and sameas(cl,'C7') and sameas(mo,'CHP'),
@@ -472,7 +471,7 @@ loop(hsrun(hs),
 De(eh,d,t) = De0(eh,d,t);  Dh(eh,d,t) = Dh0(eh,d,t);
 
 Alias (hs,hs2);
-*v2.1 [19] Stage 2: cooperative game (Maali, 2009), for scenarios with all coalitions solved
+*[19] Stage 2: cooperative game (Maali, 2009), for scenarios with all coalitions solved
 Set hsall(hs) 'scenarios with all coalitions solved';
 hsall(hs) = yes$(sum(cl$r_coal(hs,cl,'CHP','TAC'), 1) = card(cl));
 *Eq. (2.14): Wf = sum over coalitions C containing f of [TS(C) - TS(C without f)] / TS(grand coalition)
@@ -491,7 +490,7 @@ Equations al1(eh) 'Eq. (2.16)', al2(eh) 'Eq. (2.17)', al3 'Eq. (2.18)';
 al1(eh).. CSAll(eh) =g= lam*Wfs(eh);
 al2(eh).. CSAll(eh) =g= TSs(eh);
 al3..     sum(eh, CSAll(eh)) =e= TSN;
-Equation al4(cl) 'v2.1 core condition of the two-facility coalitions (optional variant)';
+Equation al4(cl) 'core condition of the two-facility coalitions (optional variant)';
 al4(cl)$(sum(eh2, cm(cl,eh2)) = 2).. sum(eh$cm(cl,eh), CSAll(eh)) =g= sum(hsN, r_TS(hsN,cl));
 Model ALLOC  'Eq. (2.15)-(2.18), as in the cooperative game Excel model' / al1, al2, al3 /
       ALLOCC 'Eq. (2.15)-(2.18) with the core conditions of C4..C6'        / al1, al2, al3, al4 /;
@@ -519,7 +518,7 @@ option r_coal:2:3:1, r_alloc:4:2:1, r_TS:2, Wf:6;
 option r_allocc:4:2:1;
 display r_coal, r_TS, Wf, r_alloc, r_core, r_allocc;
 display r_obj, r_select;
-*v2.1 coalition, allocation and sensitivity results added to the output
+*coalition, allocation and sensitivity results added to the output
 execute_unload "GICMresult1.gdx", r_obj, r_elec, r_heat, r_b, r_chp, r_select, r_coal, r_hub, r_des, r_TS, Wf, r_alloc, r_core, r_allocc;
 $ifThen not set datainc
 execute 'gdxxrw.exe i=GICMresult1.gdx o=GICMresult1.xlsx @GICM_output1.txt'

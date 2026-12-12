@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stableswap Simulator · Tay PhD Appendix</title>
-  <meta name="description" content="Interactive Stableswap simulator and 3D visualiser for the two-token pool in Zhi Xin Tay’s PhD thesis (BCF), Universiti Teknologi Malaysia.">
+  <meta name="description" content="Interactive Stableswap simulator for the two-token pool in Zhi Xin Tay’s PhD thesis (BCF), Universiti Teknologi Malaysia.">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../assets/academic.css">
   <link rel="stylesheet" href="stableswap.css">
@@ -28,8 +28,8 @@
   <main id="content">
     <div class="wrap">
       <p class="kicker">Interactive appendix</p>
-      <h1>Stableswap simulator and 3D visualiser</h1>
-      <p class="lede">The settlement stage of the thesis prices peer-to-peer electricity on a two-token Stableswap pool. ElecToken is the energy reserve <em>x</em>. MyrToken is the currency reserve <em>y</em>. Amplification <em>A</em> sets how wide the near-parity shelf is before the curve bends into the tails. The equations are the thesis invariant, Eq. 4.34, which is the same relation as Eq. 7 of the original Stableswap appendix. The <a href="../gams-supplementary/#bcf">BCF model</a> uses <em>A</em> = 25.</p>
+      <h1>Stableswap simulator</h1>
+      <p class="lede">The settlement stage of the thesis prices peer-to-peer electricity on a two-token Stableswap pool. ElecToken is the energy reserve <em>x</em>. MyrToken is the currency reserve <em>y</em>. Amplification <em>A</em> sets how wide the near-parity shelf is before the curve bends into the tails. The equations are the thesis invariant, Eq. 4.34 (Eq. 7). The <a href="../gams-supplementary/#bcf">BCF model</a> uses <em>A</em> = 25.</p>
 
       <div class="workbench">
         <div class="controls">
@@ -105,7 +105,7 @@
               </div>
               <input id="swap-slider" type="range" min="0" max="9075.6" step="0.1" value="0" aria-label="Swap amount slider">
               <div class="hint"><span id="swap-min">0</span><span id="swap-max">9,075.6</span></div>
-              <p class="hint">A sale raises the ElecToken reserve (Δx &gt; 0). A purchase lowers it (Δx &lt; 0). That is the sign used in the original appendix.</p>
+              <p class="hint">A sale raises the ElecToken reserve (Δx &gt; 0). A purchase lowers it (Δx &lt; 0).</p>
             </div>
 
             <div class="field">
@@ -114,8 +114,8 @@
                 <input id="peg-input" type="number" min="0.01" step="any" inputmode="decimal" value="0.287">
               </div>
               <div class="peg-choices">
-                <button type="button" data-peg="0.287" aria-pressed="true">Appendix peg 0.287</button>
-                <button type="button" data-peg="0.29275" aria-pressed="false">BCF v3 peg 0.29275</button>
+                <button type="button" data-peg="0.287" aria-pressed="true">E2 peg 0.287</button>
+                <button type="button" data-peg="0.29275" aria-pressed="false">BCF peg 0.29275</button>
               </div>
             </div>
 
@@ -185,33 +185,15 @@
 
           <figure class="figure">
             <div class="figure-head">
-              <h2>Peg shelf and tails</h2>
-              <div class="figure-tools">
-                <div class="seg" role="group" aria-label="Vertical axis">
-                  <button type="button" data-surface="price" aria-pressed="true">Price</button>
-                  <button type="button" data-surface="reserves" aria-pressed="false">Reserves</button>
-                </div>
-                <div class="seg" role="group" aria-label="Axis window">
-                  <button type="button" data-window="shelf" aria-pressed="true">Shelf</button>
-                  <button type="button" data-window="full" aria-pressed="false">Full range</button>
-                </div>
-              </div>
-            </div>
-            <div id="plot3d" class="plot" role="img" aria-label="Three-dimensional Stableswap surface"></div>
-            <figcaption id="cap3d">Figure 1. Marginal price relative to the peg. Drag to rotate. Scroll to zoom.</figcaption>
-          </figure>
-
-          <figure class="figure">
-            <div class="figure-head">
               <h2>Bonding curves</h2>
             </div>
-            <div id="plot2d" class="plot plot-2d" role="img" aria-label="Two-dimensional bonding curve comparison"></div>
-            <figcaption id="cap2d">Figure 2. Stableswap against constant product and constant sum.</figcaption>
+            <div id="plot2d" class="plot" role="img" aria-label="Bonding curve comparison"></div>
+            <figcaption id="cap2d">Figure 1. Stableswap against constant product and constant sum.</figcaption>
           </figure>
 
           <section class="card math" aria-labelledby="math-title">
             <h2 id="math-title">The invariant</h2>
-            <p class="eq-no">Thesis Eq. 4.34 · Appendix Eq. 7 · n = 2</p>
+            <p class="eq-no">Thesis Eq. 4.34 · Eq. 7 · n = 2</p>
             <div class="formula" aria-label="4 A times (x plus y) plus D equals 4 A D plus D cubed over 4 x y">
               <span>4<em>A</em>(<em>x</em> + <em>y</em>) + <em>D</em></span>
               <span>=</span>
@@ -226,7 +208,7 @@
               </span>
               <span>with <em>a</em> = 16<em>A</em><em>x</em>, <em>b</em> = 16<em>A</em><em>x</em><sup>2</sup> + 4<em>D</em><em>x</em>(1 − 4<em>A</em>)</span>
             </div>
-            <p>This is the closed form in <code>BCF_final_v3.gms</code>. The marginal rate follows by differentiating the invariant, and it is the spot price in the original appendix once it is scaled by the peg:</p>
+            <p>This is the closed form in <code>BCF.gms</code>. The marginal rate follows by differentiating the invariant, then scaling by the peg:</p>
             <div class="formula small" aria-label="Marginal price">
               <span><em>P</em> =</span>
               <span class="frac">
@@ -242,13 +224,13 @@
               <li><strong>y</strong> — MyrToken reserve, solved from the invariant.</li>
               <li><strong>D</strong> — invariant, the equilibrium supply. The thesis pool opens at <em>x</em><sub>0</sub> = <em>y</em><sub>0</sub> = <em>D</em>/2 = 3,025.2 when <em>D</em> = 6,050.4.</li>
               <li><strong>A</strong> — amplification. The BCF runs use 25.</li>
-              <li><strong>Peg</strong> — 0.287 RM/kWh in the original appendix (the E2 average). BCF v3 uses the RP4 average (0.3132 + 0.2723) / 2 = 0.29275 RM/kWh. The peg scales ringgit. It does not move the curve.</li>
-              <li><strong>Slippage</strong> — execution rate against the pre-trade spot. <strong>Spot versus peg</strong> is the post-trade marginal price against the peg, which is the single percentage the original appendix slider reported.</li>
+              <li><strong>Peg</strong> — 0.287 RM/kWh is the E2 average. The BCF peg is the RP4 average, (0.3132 + 0.2723) / 2 = 0.29275 RM/kWh. The peg scales ringgit. It does not move the curve.</li>
+              <li><strong>Slippage</strong> — execution rate against the pre-trade spot. <strong>Spot versus peg</strong> is the post-trade marginal price against the peg.</li>
             </ul>
             <div class="credits">
-              <p><strong>Zhi Xin (Alex) Tay</strong> · <a href="mailto:alextayzhixin@gmail.com">alextayzhixin@gmail.com</a></p>
+              <p><strong>Zhi Xin Tay</strong></p>
               <p>PhD thesis, Universiti Teknologi Malaysia. Supervisor: Assoc. Prof. Lim Jeng Shiun.</p>
-              <p>Token convention and Eq. 7 preserved from the author’s Stableswap appendix. The derivative presentation also follows <a href="https://miguelmota.com/blog/understanding-stableswap-curve/" rel="noopener noreferrer">Miguel Mota, Understanding StableSwap</a>.</p>
+              <p>Token convention and the marginal price follow the thesis (Eq. 4.34 and Eq. 7). The derivative presentation also follows <a href="https://miguelmota.com/blog/understanding-stableswap-curve/" rel="noopener noreferrer">Miguel Mota, Understanding StableSwap</a>.</p>
             </div>
           </section>
         </div>
@@ -258,8 +240,8 @@
 
   <footer class="foot">
     <div class="wrap">
-      <p>Zhi Xin (Alex) Tay · Universiti Teknologi Malaysia · Supervisor: Assoc. Prof. Lim Jeng Shiun</p>
-      <p>Two-token Stableswap, <em>A</em> = 25 in the verified BCF runs. Rotate the surface, then try the weekday and corner presets.</p>
+      <p>Zhi Xin Tay · Universiti Teknologi Malaysia · Supervisor: Assoc. Prof. Lim Jeng Shiun</p>
+      <p>Two-token Stableswap, <em>A</em> = 25 in the verified BCF runs. Try the weekday and corner presets.</p>
     </div>
   </footer>
 

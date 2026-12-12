@@ -2,7 +2,7 @@ $title Optimal Cogeneration Model (OCM)
 $onText
 Changelog:
 20/11/2026
-v2.0
+
 1. RP4 electricity tariff (TNB, effective 1 Jul 2025 - 31 Dec 2027) included:
    Co-Generator, Non-Domestic Medium Voltage ToU.
    - Energy: peak 0.3132 RM/kWh, off-peak 0.2723 RM/kWh.
@@ -27,16 +27,16 @@ v2.0
 9. ESS discharge binaries linked to Bat_on/TES_on (grid5, grid6), so no discharge flag is reported when storage is not installed.
 10. Unused MINLP solver option removed.
 11. Uses HiGHS instead of CPLEX for personal academic license use.
-v3.0 (11/12/2026) - changes marked "*v3.0" in the code
+(11/12/2026) - changes marked "*" in the code
 12. [CHANGE] Transformers removed (set tr, Transformer sheet, n_tr, out_tr, Eg_tr, investment, O&M, equations
     eb7, unit1-unit3, unit13, result r_tr). Replaced by a fixed grid interface with efficiency GIeff = 0.98
     (Grid sheet): delivered electricity Ep1 = GIeff x Eg (eb2). No capacity limit and no cost. The energy
     charge, the MD (capacity + network charges) and the grid carbon cost are metered on the full import Eg.
 13. [CHANGE] Demand columns: electricity De = Angizeh et al. (2020) Industrial-Pharmaceutical hours 1-24;
     heat Dh = frozen NORMINV series (previously the other way round). Cost data unchanged.
-14. [CHANGE] Clean input file OCM_input_v3.xlsx with only the data read by the model and explicit GDXXRW
-    ranges; optional include file for runs without GDXXRW: gams OCM_final_v3.gms --datainc=OCM_data_v3.inc
-Input file: OCM_input_v3.xlsx
+14. [CHANGE] Clean input file OCM_input.xlsx with only the data read by the model and explicit GDXXRW
+    ranges; optional include file for runs without GDXXRW: gams OCM.gms --datainc=OCM_data.inc
+Input file: OCM_input.xlsx
 $offText
 option mip = HiGHS;
 option optcr = 0;
@@ -63,7 +63,7 @@ Sets
     b       'boiler'            / b1*b3     /
     c       'chp'               / c1*c3     /
 ;
-*v3.0 [14] data from include file (Linux runs) or from Excel via GDXXRW (Windows)
+*[14] data from include file (Linux runs) or from Excel via GDXXRW (Windows)
 $ifThen set datainc
 $include %datainc%
 $else
@@ -73,9 +73,9 @@ Parameters
     b_data(b,*), chp_data(c,*) 'unit data'
     grid(*)                 'grid'
 ;
-$call GDXXRW i=OCM_input_v3.xlsx o=OCM_input_v3.gdx trace=3 @OCM_input.txt
-$if errorlevel 1 $abort 'GDXXRW failed to read OCM_input_v3.xlsx'
-$gdxin OCM_input_v3.gdx
+$call GDXXRW i=OCM_input.xlsx o=OCM_input.gdx trace=3 @OCM_input.txt
+$if errorlevel 1 $abort 'GDXXRW failed to read OCM_input.xlsx'
+$gdxin OCM_input.gdx
 $load td fd grid b_data chp_data
 $gdxin
 $endIf
@@ -163,7 +163,7 @@ Equation
 *objective function (RM/y)
 obj1.. TAC =e= CRF*TIC + TOM + TUC + TCC;
 *financial
-*v3.0 [12] no transformer investment or O&M (fixed grid interface, no cost)
+*[12] no transformer investment or O&M (fixed grid interface, no cost)
 fin1.. TIC =e= sum(b, b_data(b,'IC')*n_b(b)) + sum(c, chp_data(c,'IC')*n_chp(c)) + Bat_IC*Bat_on + TES_IC*TES_on;
 fin2.. TOM =e= sum(d, w(d)*( sum((b,t), b_data(b,'OMC')*out_b(b,d,t)) + sum((c,t), chp_data(c,'OMC')*(out_chpe(c,d,t)+out_chph(c,d,t))) ));
 *RP4: energy charge + (capacity + network) on peak MD + standby on CHP capacity + retail
@@ -179,7 +179,7 @@ grid5(d,t).. Bat_on =g= IEdch(d,t);
 grid6(d,t).. TES_on =g= IHdch(d,t);
 *energy balance
 eb1(d,t).. De(d,t) + Ech(d,t) =e= Edch(d,t) + Ep1(d,t) + Ep2(d,t);
-*v3.0 [12] fixed grid interface: delivered electricity = GIeff x grid import
+*[12] fixed grid interface: delivered electricity = GIeff x grid import
 eb2(d,t).. Ep1(d,t) =e= grid('GIeff')*Eg(d,t);
 eb3(d,t).. sum(c, out_chpe(c,d,t)) =e= Ep2(d,t);
 eb4(d,t).. Dh(d,t) + Hch(d,t) =e= Hdch(d,t) + Hp1(d,t) + Hp2(d,t);
@@ -287,7 +287,7 @@ loop(sc,
 );
 
 display r_obj, r_select;
-execute_unload "OCMv3.0result.gdx", r_obj, r_select, r_elec, r_heat, r_b, r_chp;
+execute_unload "OCMresult.gdx", r_obj, r_select, r_elec, r_heat, r_b, r_chp;
 $ifThen not set datainc
-execute 'gdxxrw.exe i=OCMv3.0result.gdx o=OCMv3.0result.xlsx @OCM_output.txt'
+execute 'gdxxrw.exe i=OCMresult.gdx o=OCMresult.xlsx @OCM_output.txt'
 $endIf
