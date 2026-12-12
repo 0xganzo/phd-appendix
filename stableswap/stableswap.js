@@ -30,7 +30,7 @@
     x0: THESIS_D / 2,
     direction: "sell",
     amount: 0,
-    peg: PEG_E2,
+    peg: PEG_BCF,
     compare: false,
     guide: null,
     preset: "balance"
@@ -114,7 +114,7 @@
 
   function fmtRM(n) {
     if (!Number.isFinite(n)) return "—";
-    return n.toLocaleString("en-GB", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+    return n.toLocaleString("en-GB", { minimumFractionDigits: 4, maximumFractionDigits: 5 });
   }
 
   function fmtRate(n) {
@@ -541,6 +541,7 @@
     state.compare = false;
     state.guide = null;
     state.preset = name;
+    if (name === "balance") state.peg = PEG_BCF;
     if (name === "weekday") {
       state.direction = "sell";
       state.amount = 3240.7 - THESIS_D / 2;

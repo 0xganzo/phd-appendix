@@ -111,11 +111,11 @@
             <div class="field">
               <div class="field-label">
                 <label for="peg-input">Peg price, RM/kWh</label>
-                <input id="peg-input" type="number" min="0.01" step="any" inputmode="decimal" value="0.287">
+                <input id="peg-input" type="number" min="0.01" step="any" inputmode="decimal" value="0.29275">
               </div>
               <div class="peg-choices">
-                <button type="button" data-peg="0.287" aria-pressed="true">E2 peg 0.287</button>
-                <button type="button" data-peg="0.29275" aria-pressed="false">BCF peg 0.29275</button>
+                <button type="button" data-peg="0.29275" aria-pressed="true">RP4 peg 0.29275 (from Jul 2025)</button>
+                <button type="button" data-peg="0.287" aria-pressed="false">Old E2 peg 0.287 (pre-Jul 2025)</button>
               </div>
             </div>
 
@@ -224,7 +224,7 @@
               <li><strong>y</strong> — MyrToken reserve, solved from the invariant.</li>
               <li><strong>D</strong> — invariant, the equilibrium supply. The thesis pool opens at <em>x</em><sub>0</sub> = <em>y</em><sub>0</sub> = <em>D</em>/2 = 3,025.2 when <em>D</em> = 6,050.4.</li>
               <li><strong>A</strong> — amplification. The BCF runs use 25.</li>
-              <li><strong>Peg</strong> — 0.287 RM/kWh is the E2 average. The BCF peg is the RP4 average, (0.3132 + 0.2723) / 2 = 0.29275 RM/kWh. The peg scales ringgit. It does not move the curve.</li>
+              <li><strong>Peg</strong> — 0.29275 RM/kWh is the current TNB Fourth Regulatory Period (RP4) tariff average, effective from 1 July 2025: (0.3132 + 0.2723) / 2 = 0.29275 RM/kWh. The BCF model uses this peg. 0.287 RM/kWh is the old TNB Tariff E2 average, from before the July 2025 RP4 revision, kept for comparison. The peg scales ringgit. It does not move the curve.</li>
               <li><strong>Slippage</strong> — execution rate against the pre-trade spot. <strong>Spot versus peg</strong> is the post-trade marginal price against the peg.</li>
             </ul>
             <div class="credits">
