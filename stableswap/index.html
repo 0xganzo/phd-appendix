@@ -29,7 +29,7 @@
     <div class="wrap">
       <p class="kicker">Interactive appendix</p>
       <h1>Stableswap simulator</h1>
-      <p class="lede">The settlement stage of the thesis prices peer-to-peer electricity on a two-token Stableswap pool. ElecToken is the energy reserve <em>x</em>. MyrToken is the currency reserve <em>y</em>. Amplification <em>A</em> sets how wide the near-parity shelf is before the curve bends into the tails. The equations are the thesis invariant, Eq. 4.34 (Eq. 7). The <a href="../gams-supplementary/#bcf">BCF model</a> uses <em>A</em> = 25.</p>
+      <p class="lede">The settlement stage of the thesis prices peer-to-peer electricity on a two-token Stableswap pool. ElecToken is the energy reserve <em>x</em>. MyrToken is the currency reserve <em>y</em>. Amplification <em>A</em> sets how wide the near-parity shelf is before the curve bends into the tails. The equations are the thesis invariant, Eq. (4.40) (Eq. 7). The <a href="../gams-supplementary/#bcf">BCF model</a> uses <em>A</em> = 25.</p>
 
       <div class="workbench">
         <div class="controls">
@@ -181,7 +181,7 @@
         </div>
 
         <div class="stage">
-          <p class="fallback" id="plot-fallback" hidden>The chart library did not load. The swap figures still follow Eq. 4.34.</p>
+          <p class="fallback" id="plot-fallback" hidden>The chart library did not load. The swap figures still follow Eq. (4.40).</p>
 
           <figure class="figure">
             <div class="figure-head">
@@ -193,7 +193,7 @@
 
           <section class="card math" aria-labelledby="math-title">
             <h2 id="math-title">The invariant</h2>
-            <p class="eq-no">Thesis Eq. 4.34 · Eq. 7 · n = 2</p>
+            <p class="eq-no">Thesis Eq. (4.40) · Eq. 7 · n = 2</p>
             <div class="formula" aria-label="4 A times (x plus y) plus D equals 4 A D plus D cubed over 4 x y">
               <span>4<em>A</em>(<em>x</em> + <em>y</em>) + <em>D</em></span>
               <span>=</span>
@@ -217,7 +217,7 @@
               </span>
               <span>× <em>P</em><sub>peg</sub></span>
             </div>
-            <p id="residual" class="residual">Live residual of Eq. 4.34 at this pool: —</p>
+            <p id="residual" class="residual">Live residual of Eq. (4.40) at this pool: —</p>
             <p>Stableswap mixes two simpler pools. Constant sum, <em>x</em> + <em>y</em> = <em>D</em>, has no slippage and can be drained to a corner. Constant product, <em>xy</em> = (<em>D</em>/2)<sup>2</sup>, never gives the last token away and slips as soon as the pool moves. Large <em>A</em> keeps a wide shelf of nearly constant price around <em>x</em> = <em>y</em> = <em>D</em>/2, then bends into the constant-product tails. As <em>A</em> falls toward zero the invariant itself becomes that constant product.</p>
             <ul>
               <li><strong>x</strong> — ElecToken reserve, in kWh. A sale into the pool increases <em>x</em>.</li>
@@ -230,7 +230,7 @@
             <div class="credits">
               <p><strong>Zhi Xin Tay</strong></p>
               <p>PhD thesis, Universiti Teknologi Malaysia. Supervisor: Assoc. Prof. Lim Jeng Shiun.</p>
-              <p>Token convention and the marginal price follow the thesis (Eq. 4.34 and Eq. 7). The derivative presentation also follows <a href="https://miguelmota.com/blog/understanding-stableswap-curve/" rel="noopener noreferrer">Miguel Mota, Understanding StableSwap</a>.</p>
+              <p>Token convention and the marginal price follow the thesis (Eq. (4.40) and Eq. 7). The derivative presentation also follows <a href="https://miguelmota.com/blog/understanding-stableswap-curve/" rel="noopener noreferrer">Miguel Mota, Understanding StableSwap</a>.</p>
             </div>
           </section>
         </div>

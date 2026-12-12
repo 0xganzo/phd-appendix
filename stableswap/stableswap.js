@@ -1,7 +1,7 @@
 /**
  * Stableswap simulator for the Tay PhD appendix.
  *
- * Two-token invariant, thesis Eq. 4.34 (Eq. 7):
+ * Two-token invariant, thesis Eq. (4.40) (Eq. 7):
  *   4 A (x + y) + D = 4 A D + D^3 / (4 x y)
  *
  * Closed form used by BCF.gms:
@@ -390,7 +390,7 @@
       (Number.isFinite(share) ? (share * 100).toFixed(1) : "—") + "%";
     const res = residual(p.x, p.y, state.A, state.D);
     const resText = !Number.isFinite(res) ? "—" : (Math.abs(res) < 1e-6 ? "0 (within 10⁻⁶)" : res.toExponential(2));
-    document.getElementById("residual").textContent = "Live residual of Eq. 4.34 at this pool: " + resText + ".";
+    document.getElementById("residual").textContent = "Live residual of Eq. (4.40) at this pool: " + resText + ".";
 
     const guide = document.getElementById("guide");
     const guideText = {
@@ -472,7 +472,7 @@
     } catch (err) {
       const fb = document.getElementById("plot-fallback");
       fb.hidden = false;
-      fb.textContent = "The chart could not be drawn (" + (err && err.message ? err.message : "Plotly error") + "). The figures above still follow Eq. 4.34.";
+      fb.textContent = "The chart could not be drawn (" + (err && err.message ? err.message : "Plotly error") + "). The figures above still follow Eq. (4.40).";
     }
   }
 
@@ -606,7 +606,7 @@
     if (!window.Plotly) {
       const fb = document.getElementById("plot-fallback");
       fb.hidden = false;
-      fb.textContent = "The chart library did not load. The swap figures still follow Eq. 4.34.";
+      fb.textContent = "The chart library did not load. The swap figures still follow Eq. (4.40).";
     }
     schedule();
   }
