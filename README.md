@@ -1,6 +1,6 @@
 # PhD thesis appendix
 
-Computational appendix for Zhi Xin (Alex) Tay's PhD thesis at Universiti Teknologi Malaysia, *A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration in Malaysia* (supervisor: Assoc. Prof. Lim Jeng Shiun).
+Computational appendix for Zhi Xin Tay's PhD thesis at Universiti Teknologi Malaysia, *A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration in Malaysia* (supervisor: Assoc. Prof. Lim Jeng Shiun).
 
 The site is static HTML, CSS and JavaScript. GitHub Pages serves it from the repository root. Links are relative, so the project path below works without a custom base URL.
 
@@ -14,12 +14,12 @@ The site is static HTML, CSS and JavaScript. GitHub Pages serves it from the rep
 
 - `index.html` — landing page for the appendix
 - `gams-supplementary/` — portal for the OCM, GICM and BCF models, datasets and run instructions
-- `gams-supplementary/files/` — verified package (`OCM/`, `GICM/`, `BCF/`, `README.txt`, and `GAMS_Clean_Package_v4.zip`)
-- `stableswap/` — Stableswap simulator and 3D visualiser
+- `gams-supplementary/files/` — the models and datasets (`OCM/`, `GICM/`, `BCF/`, `README.txt`, and `GAMS_Supplementary_Package.zip`)
+- `stableswap/` — Stableswap simulator
 - `assets/academic.css` — shared stylesheet
 - `.nojekyll` — stops Jekyll from rewriting the site
 
-The files under `gams-supplementary/files/` are the v4 package, byte for byte. MD5 and SHA-256 checksums are in `gams-supplementary/files/README.txt`.
+MD5 and SHA-256 checksums of the model files are in `gams-supplementary/files/README.txt`.
 
 ## GitHub Pages
 
