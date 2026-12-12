@@ -1,6 +1,6 @@
 # PhD thesis appendix
 
-Computational appendix for Zhi Xin Tay's PhD thesis at Universiti Teknologi Malaysia, *A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration in Malaysia* (supervisor: Assoc. Prof. Lim Jeng Shiun).
+Computational appendix for Zhi Xin Tay's PhD thesis at Universiti Teknologi Malaysia, *A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration* (supervisor: Assoc. Prof. Lim Jeng Shiun).
 
 The site is static HTML, CSS and JavaScript. GitHub Pages serves it from the repository root. Links are relative, so the project path below works without a custom base URL.
 
