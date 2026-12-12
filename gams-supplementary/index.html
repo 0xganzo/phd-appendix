@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GAMS Models and Datasets · Tay PhD Appendix</title>
+  <meta name="description" content="Verified GAMS reproducibility package for the OCM, GICM and BCF models in Zhi Xin Tay’s PhD thesis at Universiti Teknologi Malaysia.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/academic.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="../">
+        <span class="brand-kicker">Universiti Teknologi Malaysia</span>
+        <span class="brand-name">PhD Thesis Appendix</span>
+      </a>
+      <nav class="nav" aria-label="Appendix">
+        <a href="../">Overview</a>
+        <a href="./" aria-current="page">GAMS models</a>
+        <a href="../stableswap/">Stableswap</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="wrap">
+      <div class="page-intro">
+        <p class="kicker">Supplementary files</p>
+        <h1>GAMS models, input datasets and reproducibility</h1>
+        <p>Clean package v4 for <em>A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration in Malaysia</em>. Model version v3.0. Prepared 11 December 2026 (MYT). Transformers are removed, the grid interface is fixed at GIeff = 0.98, electricity demand follows Angizeh et al. (2020), and the heat series are the frozen thesis draws.</p>
+      </div>
+
+      <div class="bundle">
+        <div>
+          <strong>Complete bundle</strong>
+          <p>Original archive <code>GAMS_Clean_Package_v4.zip</code> (70,915 bytes). It contains the folder <code>GAMS_Clean_Package_v4/</code>. The table below is that folder, unpacked.</p>
+        </div>
+        <a class="btn" href="files/GAMS_Clean_Package_v4.zip" download="GAMS_Clean_Package_v4.zip">Download the zip</a>
+      </div>
+
+      <h2 class="block">Verified models</h2>
+      <p class="fine">Costs are the package-v4 results (11 December 2026, GAMS 54.7, Linux, HiGHS, optcr = 0, every solve optimal). They are reported in ringgit per year. Nothing on this page recomputes them.</p>
+
+      <section class="models" aria-label="Model overview">
+        <article class="model" id="ocm">
+          <p class="kicker">Stage 1 · Stand-alone hub</p>
+          <h2>OCM</h2>
+          <p class="model-name">Optimal Cogeneration Model</p>
+          <p>Mixed-integer linear program of one industrial energy hub. Scenarios A, B, C, S1, S2 and S3 solve in one run.</p>
+          <dl>
+            <div><dt>Scenario A</dt><dd>RM 8,699,349/y<span>Grid and boilers only</span></dd></div>
+            <div><dt>Scenario B</dt><dd>RM 5,423,610/y<span>−37.7% versus A · adds CHP</span></dd></div>
+            <div><dt>Scenario C</dt><dd>RM 5,004,463/y<span>−42.5% versus A · adds battery and TES</span></dd></div>
+            <div><dt>Sensitivity S1</dt><dd>RM 5,019,273/y<span>+0.30% versus C · electricity tariff +25%</span></dd></div>
+            <div><dt>Sensitivity S2</dt><dd>RM 5,658,216/y<span>+13.1% versus C · natural gas tariff +25%</span></dd></div>
+            <div><dt>Sensitivity S3</dt><dd>RM 5,173,628/y<span>+3.38% versus C · social carbon cost +25%</span></dd></div>
+            <div><dt>CHP capex</dt><dd>+RM 19,897/kW<span>USD 4,822/kW at 4.1265 MYR/USD</span></dd></div>
+          </dl>
+          <p class="more"><a href="#file-ocm-gms">View the model</a></p>
+        </article>
+
+        <article class="model" id="gicm">
+          <p class="kicker">Stage 2 · Cooperative park</p>
+          <h2>GICM</h2>
+          <p class="model-name">Game-theoretical Integrated Cogeneration Model</p>
+          <p>Three-hub industrial park. Coalitions C1–C7 are solved with and without CHP, then Stage 2 allocates the cooperative gain (Shapley value and nucleolus).</p>
+          <dl>
+            <div><dt>Base C7</dt><dd>RM 12,497,362/y<span>42.4% saving · cooperation benefit RM 281,567/y</span></dd></div>
+            <div><dt>One session</dt><dd><code>--hs=Base</code><span>Then <code>--hs=SA</code> and <code>--hs=SB</code>, or one run with no switch</span></dd></div>
+          </dl>
+          <p class="more"><a href="#file-gicm-gms">View the model</a></p>
+        </article>
+
+        <article class="model" id="bcf">
+          <p class="kicker">Stage 3 · Stableswap settlement</p>
+          <h2>BCF</h2>
+          <p class="model-name">Blockchain-enabled Cogeneration Framework</p>
+          <p>Grand coalition C7 with a two-token Stableswap pool (A = 25) and peer-to-peer settlement. The main case balances the park explicitly against TNB.</p>
+          <dl>
+            <div><dt>TNB-balanced</dt><dd>RM 12,523,074.57/y<span>+0.21% versus GICM · <code>--balance=tnb</code>, the main case</span></dd></div>
+            <div><dt>Relaxed carry</dt><dd>RM 12,275,118.73/y<span>−1.78% versus GICM · upper bound on the saving, <code>--balance=carry</code></span></dd></div>
+            <div><dt>Strict hourly</dt><dd>RM 12,496,579.89/y<span>−0.01% versus GICM · <code>--balance=hourly</code></span></dd></div>
+          </dl>
+          <p class="fine">Exchange-rate basis for US dollar figures: BNM 1 December 2026 middle rate, 4.1265 MYR/USD. The pool curve is in the <a href="../stableswap/">Stableswap simulator</a>.</p>
+          <p class="more"><a href="#file-bcf-gms">View the model</a></p>
+        </article>
+      </section>
+
+      <h2>Files</h2>
+      <p class="fine">Each workbook holds only the values its model reads through the GDXXRW ranges in the <code>$onecho</code> block. Row 1 and the Notes column are documentation and sit outside those ranges. The storage sheet is named EES because the GAMS code reads that range name; in the thesis the abbreviation is ESS. An independent check on 11 December 2026 matched every workbook parameter to the include file: OCM 221 values, GICM 472, BCF 425.</p>
+
+      <div class="table-wrap">
+        <table class="files">
+          <thead>
+            <tr>
+              <th scope="col">File</th>
+              <th scope="col">Bytes</th>
+              <th scope="col">What it is</th>
+              <th scope="col">Open</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="file-readme">
+              <td class="name">README.txt</td>
+              <td class="size">6,023</td>
+              <td>Package guide: contents, run commands, licence note, thesis runs, MD5 and SHA-256.</td>
+              <td class="actions">
+                <a class="btn small secondary" href="files/README.txt" download="README.txt">Download</a>
+                <button class="btn small" type="button" data-preview="files/README.txt" data-name="README.txt">View</button>
+              </td>
+            </tr>
+            <tr id="file-ocm-gms">
+              <td class="name">OCM/OCM_final_v3.gms</td>
+              <td class="size">12,657</td>
+              <td>Optimal Cogeneration Model. Scenarios A, B, C, S1, S2 and S3 in one run.</td>
+              <td class="actions">
+                <a class="btn small secondary" href="files/OCM/OCM_final_v3.gms" download="OCM_final_v3.gms">Download</a>
+                <button class="btn small" type="button" data-preview="files/OCM/OCM_final_v3.gms" data-name="OCM/OCM_final_v3.gms">View</button>
+              </td>
+            </tr>
+            <tr>
+              <td class="name">OCM/OCM_input_v3.xlsx</td>
+              <td class="size">11,080</td>
+              <td>Clean input, values only. Five sheets: TimeData, FinancialData, Grid, Boiler, CHP.</td>
+              <td class="actions">
+                <a class="btn small secondary" href="files/OCM/OCM_input_v3.xlsx" download="OCM_input_v3.xlsx">Download</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="name">OCM/OCM_data_v3.inc</td>
+              <td class="size">4,686</td>
+              <td>The same OCM parameters as a GAMS include, for a run without GDXXRW.</td>
+              <td class="actions">
+                <a class="btn small secondary" href="files/OCM/OCM_data_v3.inc" download="OCM_data_v3.inc">Download</a>
+                <button class="btn small" type="button" data-preview="files/OCM/OCM_data_v3.inc" data-name="OCM/OCM_data_v3.inc">View</button>
+              </td>
+            </tr>
+            <tr id="file-gicm-gms">
+              <td class="name">GICM/GICM_final_v3.gms</td>
+              <td class="size">29,046</td>
+              <td>Game-theoretical Integrated Cogeneration Model. C1–C7, with and without CHP, plus Stage 2 allocation.</td>
+              <td class="actions">
+                <a class="btn small secondary" href="files/GICM/GICM_final_v3.gms" download="GICM_final_v3.gms">Download</a>
+                <button class="btn small" type="button" data-preview="files/GICM/GICM_final_v3.gms" data-name="GICM/GICM_final_v3.gms">View</button>
+              </td>
+            </tr>
+            <tr>
+              <td class="name">GICM/GICM_input_v3.xlsx</td>
+              <td class="size">15,999</td>
+              <td>Clean input. Eight sheets: TimeData, TimeData_WE, FinancialData, Grid, Tariff, Boiler, CHP, EES.</td>
+              <td class="actions">
+                <a class="btn small secondary" href="files/GICM/GICM_input_v3.xlsx" download="GICM_input_v3.xlsx">Download</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="name">GICM/GICM_data_v3.inc</td>
+              <td class="size">9,581</td>
+              <td>The same GICM parameters as a GAMS include, for a run without GDXXRW.</td>
+              <td class="actions">
+                <a class="btn small secondary" href="files/GICM/GICM_data_v3.inc" download="GICM_data_v3.inc">Download</a>
+                <button class="btn small" type="button" data-preview="files/GICM/GICM_data_v3.inc" data-name="GICM/GICM_data_v3.inc">View</button>
+              </td>
+            </tr>
+            <tr id="file-bcf-gms">
+              <td class="name">BCF/BCF_final_v3.gms</td>
+              <td class="size">27,034</td>
+              <td>Blockchain-enabled Cogeneration Framework. Grand coalition C7 plus the Stableswap pool.</td>
+              <td class="actions">
+                <a class="btn small secondary" href="files/BCF/BCF_final_v3.gms" download="BCF_final_v3.gms">Download</a>
+                <button class="btn small" type="button" data-preview="files/BCF/BCF_final_v3.gms" data-name="BCF/BCF_final_v3.gms">View</button>
+              </td>
+            </tr>
+            <tr>
+              <td class="name">BCF/BCF_input_v3.xlsx</td>
+              <td class="size">15,848</td>
+              <td>Clean input, same eight sheets as GICM. The Grid sheet adds SMP = RM 0.2030/kWh. There is no inter-park tariff.</td>
+              <td class="actions">
+                <a class="btn small secondary" href="files/BCF/BCF_input_v3.xlsx" download="BCF_input_v3.xlsx">Download</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="name">BCF/BCF_data_v3.inc</td>
+              <td class="size">8,527</td>
+              <td>The same BCF parameters as a GAMS include, for a run without GDXXRW.</td>
+              <td class="actions">
+                <a class="btn small secondary" href="files/BCF/BCF_data_v3.inc" download="BCF_data_v3.inc">Download</a>
+                <button class="btn small" type="button" data-preview="files/BCF/BCF_data_v3.inc" data-name="BCF/BCF_data_v3.inc">View</button>
+              </td>
+            </tr>
+            <tr class="zip" id="file-zip">
+              <td class="name">GAMS_Clean_Package_v4.zip</td>
+              <td class="size">70,915</td>
+              <td>The complete v4 archive in one file.</td>
+              <td class="actions">
+                <a class="btn small" href="files/GAMS_Clean_Package_v4.zip" download="GAMS_Clean_Package_v4.zip">Download</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="margin-top:2rem">How to reproduce the runs</h2>
+      <p class="fine">Summarised from <button class="btn small secondary" type="button" data-preview="files/README.txt" data-name="README.txt">README.txt</button>. Solver HiGHS, optcr = 0. Results are in RM/y.</p>
+
+      <div class="split">
+        <div class="panel">
+          <h2>Commands</h2>
+          <p>On Windows, with Excel and GDXXRW, put the <code>.gms</code> and the <code>.xlsx</code> in the same folder and run the model. On Linux or macOS, pass the include file. With <code>--datainc</code> the export of the result <code>.gdx</code> to <code>.xlsx</code> is skipped; the <code>.gdx</code> is still written.</p>
+          <pre class="run">gams OCM_final_v3.gms
+gams OCM_final_v3.gms --datainc=OCM_data_v3.inc
+
+gams GICM_final_v3.gms --hs=Base
+gams GICM_final_v3.gms --hs=SA
+gams GICM_final_v3.gms --hs=SB
+gams GICM_final_v3.gms
+
+gams BCF_final_v3.gms --balance=tnb
+gams BCF_final_v3.gms --balance=carry
+gams BCF_final_v3.gms --balance=hourly
+gams BCF_final_v3.gms --balance=tnb --pool=open
+gams BCF_final_v3.gms --balance=carry --pool=open</pre>
+        </div>
+        <div class="panel">
+          <h2>What each switch does</h2>
+          <ul class="steps">
+            <li><strong>OCM</strong> with no switch writes all six scenarios to <code>OCMv3.0result.gdx</code> (about 10 seconds).</li>
+            <li><strong>GICM</strong> <code>--hs=Base</code>, <code>--hs=SA</code> and <code>--hs=SB</code> are the Base heat-to-power case and scenarios A and B. Each is one session (about 30, 30 and 19 minutes). No switch runs all three, 21 coalition cases, in one session. Output: <code>GICMresult1.gdx</code>. Hourly hub reports are for Base grand coalition C7 with CHP.</li>
+            <li>The debugging switch <code>--cl=C1</code>…<code>C7</code> runs one coalition. Thesis results use the scenario switches above.</li>
+            <li><strong>BCF</strong> <code>--balance=tnb</code> is the main case: a carry-over token ledger, plus hourly TNB balancing of the park. <code>--balance=carry</code> is the same ledger without that balancing cost (relaxed upper bound on the saving). <code>--balance=hourly</code> forces a strict hourly balance and sells a surplus at the SMP. Output: <code>BCFresult1.gdx</code>. Each run is about 0.5–4 minutes.</li>
+            <li><code>--pool=open</code> lifts the pool bounds to 0…D. The default <code>--pool=stable</code> keeps the ledger inside the stable region of the bonding curve.</li>
+          </ul>
+          <div class="warn">Run one GAMS job at a time. The free personal and academic network licence caps concurrent sessions and returns “Node limit exceeded” (403) if a second job is open. HiGHS is used because a commercial solver such as CPLEX stays in size-limited demo mode under that licence.</div>
+        </div>
+      </div>
+
+      <p class="fine">Thesis results (v4) were produced on 11 December 2026 from these <code>.gms</code> and <code>.inc</code> files: OCM; GICM with <code>--hs=Base</code>, <code>--hs=SA</code> and <code>--hs=SB</code>; BCF with <code>--balance=tnb</code>, <code>--balance=carry</code> and <code>--balance=hourly</code>; and the two open-pool runs <code>--balance=tnb --pool=open</code> and <code>--balance=carry --pool=open</code>.</p>
+
+      <details class="checksums">
+        <summary>MD5 and SHA-256, copied from README.txt</summary>
+        <pre>CHECKSUMS (MD5)
+eebe7e0414e40768f2cd80df994fff38  BCF/BCF_data_v3.inc
+9cc791156f565f6eb5c4b3b26f0262ba  BCF/BCF_final_v3.gms
+14fcaed14b3e679c93213a3402ae58ab  BCF/BCF_input_v3.xlsx
+58dcdc391b64e413023ea8da098d6997  GICM/GICM_data_v3.inc
+7dd8482cc5e1fe69dfb3d3fd708d277e  GICM/GICM_final_v3.gms
+fcb08193011b4b2db99c6f3251e916bc  GICM/GICM_input_v3.xlsx
+499a1d47d297f8b1d95dfdae9c476b75  OCM/OCM_data_v3.inc
+40af6837f2e6a47e3c2acbc04425bc2b  OCM/OCM_final_v3.gms
+8d3814200ddba8576254fa5cb3f12354  OCM/OCM_input_v3.xlsx
+
+CHECKSUMS (SHA-256)
+2e1483c8f9644001f3db508990eef0b8b8be0b0e4e0e82c80cbff014a2cf4ee7  BCF/BCF_data_v3.inc
+7db31ed7cb2719aa56c37932c67f3ef573e7f6fa92beaaff4b66d398271180b8  BCF/BCF_final_v3.gms
+4c4f6d5e8a56d1712b3c6da44d464f39e3568c0ba05b678362acb1c47a2438fb  BCF/BCF_input_v3.xlsx
+81ccc1dbbf99ddfd997ca02e4275512b42ce0d3eb1aff70e1c9041fb1cb91d87  GICM/GICM_data_v3.inc
+f36f6c16e9ba5a50a0ba20b781de2ca3efec488c93612455d7584e33157e76e3  GICM/GICM_final_v3.gms
+c35601cfa1d4c4743ef23be0ac49af29787ecfdcac31cb562cddafce6c5f80a2  GICM/GICM_input_v3.xlsx
+6a382df3ac32f2ed1b6a022d0ec45bdc186cd33f3e494d757e625ce0e82b8027  OCM/OCM_data_v3.inc
+979c843a95716cba05b6d84345c75b553970ffdca6047d687d230c71fde9bf16  OCM/OCM_final_v3.gms
+f36fb8990732e15756c1f6877db98cb2ecf71aaaeb253b50382c55dfa1c31960  OCM/OCM_input_v3.xlsx</pre>
+      </details>
+
+      <h2>Citation</h2>
+      <div class="split">
+        <div class="panel">
+          <h2>Reference</h2>
+          <pre class="cite-block" id="cite-prose">Tay, Zhi Xin. (2026). Supplementary GAMS models, input datasets, and Stableswap simulator for "A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration in Malaysia" (PhD thesis, Universiti Teknologi Malaysia; supervisor: Assoc. Prof. Lim Jeng Shiun). Computational appendix, package v4, 11 December 2026. https://0xganzo.github.io/phd-appendix/</pre>
+          <div class="cite-actions">
+            <button class="btn small" type="button" data-copy="cite-prose">Copy reference</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>BibTeX</h2>
+          <pre class="cite-block" id="cite-bib">@misc{tay2026cogenerationappendix,
+  author      = {Tay, Zhi Xin},
+  title       = {Supplementary {GAMS} Models, Input Datasets, and {Stableswap} Simulator for {A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration in Malaysia}},
+  year        = {2026},
+  institution = {Universiti Teknologi Malaysia},
+  note        = {PhD thesis computational appendix. Supervisor: Assoc. Prof. Lim Jeng Shiun. Package v4, 11 December 2026.},
+  url         = {https://0xganzo.github.io/phd-appendix/}
+}</pre>
+          <div class="cite-actions">
+            <button class="btn small" type="button" data-copy="cite-bib">Copy BibTeX</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>Zhi Xin (Alex) Tay · Universiti Teknologi Malaysia · Supervisor: Assoc. Prof. Lim Jeng Shiun</p>
+      <p>Model bytes are the verified v4 package. Checksums above are copied from <code>README.txt</code>.</p>
+    </div>
+  </footer>
+
+  <div id="drawer" class="drawer" hidden>
+    <div class="drawer-backdrop" data-close></div>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-bar">
+        <h2 id="drawer-title">File</h2>
+        <div class="drawer-tools">
+          <a class="btn small secondary" id="drawer-download" href="files/README.txt" download>Download</a>
+          <button class="btn small" type="button" data-close>Close</button>
+        </div>
+      </div>
+      <pre class="drawer-code" id="drawer-code"></pre>
+    </aside>
+  </div>
+  <script src="viewer.js"></script>
+</body>
+</html>

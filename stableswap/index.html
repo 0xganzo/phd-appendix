@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stableswap Simulator · Tay PhD Appendix</title>
+  <meta name="description" content="Interactive Stableswap simulator and 3D visualiser for the two-token pool in Zhi Xin Tay’s PhD thesis (BCF), Universiti Teknologi Malaysia.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/academic.css">
+  <link rel="stylesheet" href="stableswap.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="../">
+        <span class="brand-kicker">Universiti Teknologi Malaysia</span>
+        <span class="brand-name">PhD Thesis Appendix</span>
+      </a>
+      <nav class="nav" aria-label="Appendix">
+        <a href="../">Overview</a>
+        <a href="../gams-supplementary/">GAMS models</a>
+        <a href="./" aria-current="page">Stableswap</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="wrap">
+      <p class="kicker">Interactive appendix</p>
+      <h1>Stableswap simulator and 3D visualiser</h1>
+      <p class="lede">The settlement stage of the thesis prices peer-to-peer electricity on a two-token Stableswap pool. ElecToken is the energy reserve <em>x</em>. MyrToken is the currency reserve <em>y</em>. Amplification <em>A</em> sets how wide the near-parity shelf is before the curve bends into the tails. The equations are the thesis invariant, Eq. 4.34, which is the same relation as Eq. 7 of the original Stableswap appendix. The <a href="../gams-supplementary/#bcf">BCF model</a> uses <em>A</em> = 25.</p>
+
+      <div class="workbench">
+        <div class="controls">
+          <section class="card" aria-labelledby="preset-title">
+            <h2 id="preset-title">Thesis presets</h2>
+            <div class="presets">
+              <button class="preset" type="button" data-preset="balance" aria-pressed="true">
+                <span class="preset-name">Balanced equilibrium</span>
+                <span class="preset-note">x = y = D/2, A = 25</span>
+              </button>
+              <button class="preset" type="button" data-preset="weekday">
+                <span class="preset-name">TNB-balanced weekday range</span>
+                <span class="preset-note">3,025.2–3,240.7 tokens, no corner</span>
+              </button>
+              <button class="preset" type="button" data-preset="corner">
+                <span class="preset-name">Open-pool corner stress test</span>
+                <span class="preset-note">Relaxed carry, drains toward 0 at 15:00</span>
+              </button>
+              <button class="preset" type="button" data-preset="compare">
+                <span class="preset-name">Low A versus high A</span>
+                <span class="preset-note">Same sale at A = 1, 25 and 200</span>
+              </button>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="control-title">
+            <h2 id="control-title">Pool and swap</h2>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="a-input">Amplification A</label>
+                <input id="a-input" type="number" min="1" max="500" step="any" inputmode="decimal" value="25">
+              </div>
+              <input id="a-slider" type="range" min="1" max="500" step="1" value="25" aria-label="Amplification A slider">
+              <div class="hint"><span>1, near constant product</span><span id="a-read">25</span><span>500, near constant sum</span></div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="x0-input">Initial ElecToken reserve x₀</label>
+                <input id="x0-input" type="number" min="50" max="20000" step="any" inputmode="decimal" value="3025.2">
+              </div>
+              <input id="x0-slider" type="range" min="50" max="20000" step="0.1" value="3025.2" aria-label="Initial ElecToken reserve slider">
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="y0-input">Initial MyrToken reserve y₀</label>
+                <input id="y0-input" type="number" min="50" max="20000" step="any" inputmode="decimal" value="3025.2">
+              </div>
+              <div class="hint"><span>Opens at balance, so y₀ = x₀ = D/2</span></div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="d-input">Invariant D</label>
+                <input id="d-input" type="number" min="100" max="40000" step="any" inputmode="decimal" value="6050.4">
+              </div>
+              <div class="hint"><span>Equilibrium supply, D = x₀ + y₀</span><span id="d-read">6,050.4</span></div>
+            </div>
+
+            <div class="field">
+              <div class="swap-top">
+                <span id="swap-label">Swap size, ElecTokens</span>
+              </div>
+              <div class="seg" role="group" aria-labelledby="swap-label">
+                <button type="button" id="dir-sell" aria-pressed="true">Sell into the pool</button>
+                <button type="button" id="dir-buy" aria-pressed="false">Buy from the pool</button>
+              </div>
+              <div class="field-label" style="margin-top:0.55rem">
+                <label for="swap-input">Amount Δ</label>
+                <input id="swap-input" type="number" min="0" step="any" inputmode="decimal" value="0">
+              </div>
+              <input id="swap-slider" type="range" min="0" max="9075.6" step="0.1" value="0" aria-label="Swap amount slider">
+              <div class="hint"><span id="swap-min">0</span><span id="swap-max">9,075.6</span></div>
+              <p class="hint">A sale raises the ElecToken reserve (Δx &gt; 0). A purchase lowers it (Δx &lt; 0). That is the sign used in the original appendix.</p>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="peg-input">Peg price, RM/kWh</label>
+                <input id="peg-input" type="number" min="0.01" step="any" inputmode="decimal" value="0.287">
+              </div>
+              <div class="peg-choices">
+                <button type="button" data-peg="0.287" aria-pressed="true">Appendix peg 0.287</button>
+                <button type="button" data-peg="0.29275" aria-pressed="false">BCF v3 peg 0.29275</button>
+              </div>
+            </div>
+
+            <label class="check">
+              <input id="compare" type="checkbox">
+              <span>Overlay A = 1 and A = 200 on both charts</span>
+            </label>
+          </section>
+
+          <section class="card" aria-live="polite">
+            <h2>This swap</h2>
+            <p class="sentence" id="sentence">The pool is at balance.</p>
+            <div class="stats">
+              <div class="stat">
+                <div class="stat-label">Output</div>
+                <div class="stat-value" id="stat-out">—</div>
+                <div class="stat-sub" id="stat-out-sub">No trade</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Effective rate</div>
+                <div class="stat-value" id="stat-rate">1.0000</div>
+                <div class="stat-sub" id="stat-rate-sub">RM/kWh</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Slippage</div>
+                <div class="stat-value calm" id="stat-slip">0.00%</div>
+                <div class="stat-sub">Execution vs pre-trade spot</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">Balance ratio x/y</div>
+                <div class="stat-value calm" id="stat-ratio">1.0000</div>
+                <div class="stat-sub">1.0000 is parity</div>
+              </div>
+            </div>
+            <div class="meter">
+              <div class="meter-track" aria-hidden="true"><div class="meter-fill" id="meter-fill" style="left:50%"></div></div>
+              <div class="meter-ends"><span>MyrToken</span><span id="meter-read">ElecToken share 50%</span><span>ElecToken</span></div>
+            </div>
+            <p class="quiet" id="quiet"></p>
+          </section>
+
+          <div class="guide" id="guide" hidden><p></p></div>
+
+          <section class="card" id="compare-wrap" hidden>
+            <h2>Same swap at three amplifications</h2>
+            <table class="compare">
+              <thead>
+                <tr>
+                  <th></th>
+                  <th id="cmp-h1">A = 1</th>
+                  <th id="cmp-h2">A = 25 (live)</th>
+                  <th id="cmp-h3">A = 200</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Output</td><td id="cmp-out-0"></td><td id="cmp-out-1"></td><td id="cmp-out-2"></td></tr>
+                <tr><td>Effective rate</td><td id="cmp-rate-0"></td><td id="cmp-rate-1"></td><td id="cmp-rate-2"></td></tr>
+                <tr><td>Slippage</td><td id="cmp-slip-0"></td><td id="cmp-slip-1"></td><td id="cmp-slip-2"></td></tr>
+                <tr><td>Spot vs peg</td><td id="cmp-peg-0"></td><td id="cmp-peg-1"></td><td id="cmp-peg-2"></td></tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div class="stage">
+          <p class="fallback" id="plot-fallback" hidden>The chart library did not load. The swap figures still follow Eq. 4.34.</p>
+
+          <figure class="figure">
+            <div class="figure-head">
+              <h2>Peg shelf and tails</h2>
+              <div class="figure-tools">
+                <div class="seg" role="group" aria-label="Vertical axis">
+                  <button type="button" data-surface="price" aria-pressed="true">Price</button>
+                  <button type="button" data-surface="reserves" aria-pressed="false">Reserves</button>
+                </div>
+                <div class="seg" role="group" aria-label="Axis window">
+                  <button type="button" data-window="shelf" aria-pressed="true">Shelf</button>
+                  <button type="button" data-window="full" aria-pressed="false">Full range</button>
+                </div>
+              </div>
+            </div>
+            <div id="plot3d" class="plot" role="img" aria-label="Three-dimensional Stableswap surface"></div>
+            <figcaption id="cap3d">Figure 1. Marginal price relative to the peg. Drag to rotate. Scroll to zoom.</figcaption>
+          </figure>
+
+          <figure class="figure">
+            <div class="figure-head">
+              <h2>Bonding curves</h2>
+            </div>
+            <div id="plot2d" class="plot plot-2d" role="img" aria-label="Two-dimensional bonding curve comparison"></div>
+            <figcaption id="cap2d">Figure 2. Stableswap against constant product and constant sum.</figcaption>
+          </figure>
+
+          <section class="card math" aria-labelledby="math-title">
+            <h2 id="math-title">The invariant</h2>
+            <p class="eq-no">Thesis Eq. 4.34 · Appendix Eq. 7 · n = 2</p>
+            <div class="formula" aria-label="4 A times (x plus y) plus D equals 4 A D plus D cubed over 4 x y">
+              <span>4<em>A</em>(<em>x</em> + <em>y</em>) + <em>D</em></span>
+              <span>=</span>
+              <span>4<em>A</em><em>D</em> +</span>
+              <span class="frac"><span class="num"><em>D</em><sup>3</sup></span><span class="den">4<em>xy</em></span></span>
+            </div>
+            <div class="formula small" aria-label="Closed form for y">
+              <span><em>y</em> =</span>
+              <span class="frac">
+                <span class="num">−<em>b</em> + √(<em>b</em><sup>2</sup> + 4<em>a</em><em>D</em><sup>3</sup>)</span>
+                <span class="den">2<em>a</em></span>
+              </span>
+              <span>with <em>a</em> = 16<em>A</em><em>x</em>, <em>b</em> = 16<em>A</em><em>x</em><sup>2</sup> + 4<em>D</em><em>x</em>(1 − 4<em>A</em>)</span>
+            </div>
+            <p>This is the closed form in <code>BCF_final_v3.gms</code>. The marginal rate follows by differentiating the invariant, and it is the spot price in the original appendix once it is scaled by the peg:</p>
+            <div class="formula small" aria-label="Marginal price">
+              <span><em>P</em> =</span>
+              <span class="frac">
+                <span class="num"><em>y</em> (16<em>A</em><em>x</em><sup>2</sup><em>y</em> + <em>D</em><sup>3</sup>)</span>
+                <span class="den"><em>x</em> (16<em>A</em><em>x</em><em>y</em><sup>2</sup> + <em>D</em><sup>3</sup>)</span>
+              </span>
+              <span>× <em>P</em><sub>peg</sub></span>
+            </div>
+            <p id="residual" class="residual">Live residual of Eq. 4.34 at this pool: —</p>
+            <p>Stableswap mixes two simpler pools. Constant sum, <em>x</em> + <em>y</em> = <em>D</em>, has no slippage and can be drained to a corner. Constant product, <em>xy</em> = (<em>D</em>/2)<sup>2</sup>, never gives the last token away and slips as soon as the pool moves. Large <em>A</em> keeps a wide shelf of nearly constant price around <em>x</em> = <em>y</em> = <em>D</em>/2, then bends into the constant-product tails. As <em>A</em> falls toward zero the invariant itself becomes that constant product.</p>
+            <ul>
+              <li><strong>x</strong> — ElecToken reserve, in kWh. A sale into the pool increases <em>x</em>.</li>
+              <li><strong>y</strong> — MyrToken reserve, solved from the invariant.</li>
+              <li><strong>D</strong> — invariant, the equilibrium supply. The thesis pool opens at <em>x</em><sub>0</sub> = <em>y</em><sub>0</sub> = <em>D</em>/2 = 3,025.2 when <em>D</em> = 6,050.4.</li>
+              <li><strong>A</strong> — amplification. The BCF runs use 25.</li>
+              <li><strong>Peg</strong> — 0.287 RM/kWh in the original appendix (the E2 average). BCF v3 uses the RP4 average (0.3132 + 0.2723) / 2 = 0.29275 RM/kWh. The peg scales ringgit. It does not move the curve.</li>
+              <li><strong>Slippage</strong> — execution rate against the pre-trade spot. <strong>Spot versus peg</strong> is the post-trade marginal price against the peg, which is the single percentage the original appendix slider reported.</li>
+            </ul>
+            <div class="credits">
+              <p><strong>Zhi Xin (Alex) Tay</strong> · <a href="mailto:alextayzhixin@gmail.com">alextayzhixin@gmail.com</a></p>
+              <p>PhD thesis, Universiti Teknologi Malaysia. Supervisor: Assoc. Prof. Lim Jeng Shiun.</p>
+              <p>Token convention and Eq. 7 preserved from the author’s Stableswap appendix. The derivative presentation also follows <a href="https://miguelmota.com/blog/understanding-stableswap-curve/" rel="noopener noreferrer">Miguel Mota, Understanding StableSwap</a>.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>Zhi Xin (Alex) Tay · Universiti Teknologi Malaysia · Supervisor: Assoc. Prof. Lim Jeng Shiun</p>
+      <p>Two-token Stableswap, <em>A</em> = 25 in the verified BCF runs. Rotate the surface, then try the weekday and corner presets.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="stableswap.js"></script>
+</body>
+</html>

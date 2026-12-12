@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhD Thesis Appendix · Tay · Universiti Teknologi Malaysia</title>
+  <meta name="description" content="Computational appendix for Zhi Xin (Alex) Tay’s PhD thesis at Universiti Teknologi Malaysia: verified GAMS models for OCM, GICM and BCF, and an interactive Stableswap simulator.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/academic.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="./">
+        <span class="brand-kicker">Universiti Teknologi Malaysia</span>
+        <span class="brand-name">PhD Thesis Appendix</span>
+      </a>
+      <nav class="nav" aria-label="Appendix">
+        <a href="./" aria-current="page">Overview</a>
+        <a href="gams-supplementary/">GAMS models</a>
+        <a href="stableswap/">Stableswap</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="wrap">
+      <p class="kicker">Computational appendix</p>
+      <h1>A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration in Malaysia</h1>
+      <p class="lede">Verified GAMS models for a three-stage cogeneration framework, together with an interactive simulator for the Stableswap pool that settles the final stage.</p>
+
+      <dl class="meta">
+        <div>
+          <dt>Author</dt>
+          <dd>Zhi Xin Tay</dd>
+        </div>
+        <div>
+          <dt>Institution</dt>
+          <dd>Universiti Teknologi Malaysia</dd>
+        </div>
+        <div>
+          <dt>Supervisor</dt>
+          <dd>Assoc. Prof. Lim Jeng Shiun</dd>
+        </div>
+        <div>
+          <dt>Package</dt>
+          <dd>GAMS v4 · 11 Dec 2026</dd>
+        </div>
+      </dl>
+
+      <section class="portals" aria-label="Appendix sections">
+        <a class="portal" href="gams-supplementary/">
+          <span class="portal-index">01</span>
+          <h2>GAMS models, datasets and reproducibility</h2>
+          <p>OCM, GICM and BCF source, workbooks and include files. Read the code in the browser, or download the verified bundle.</p>
+          <span class="portal-go">Open the supplementary files</span>
+        </a>
+        <a class="portal" href="stableswap/">
+          <span class="portal-index">02</span>
+          <h2>Stableswap simulator and 3D visualiser</h2>
+          <p>The two-token invariant of the settlement stage. Rotate the peg shelf, compare bonding curves, and load the thesis presets.</p>
+          <span class="portal-go">Open the simulator</span>
+        </a>
+      </section>
+
+      <section aria-labelledby="framework-title">
+        <div class="section-head">
+          <h2 id="framework-title">Three-stage framework</h2>
+          <p>Macro-level cogeneration is built in three stages. Each stage is a GAMS mixed-integer linear program. The figures are the verified annual costs from package v4 (GAMS 54.7, HiGHS, optcr = 0), in ringgit per year.</p>
+        </div>
+        <ol class="stages">
+          <li>
+            <p class="kicker">Stage 1 · OCM</p>
+            <h3>Optimal Cogeneration Model</h3>
+            <p>Stand-alone industrial energy hub. Scenario C, with CHP, battery and thermal storage, is the design case.</p>
+            <p class="figure-cost">RM 5,004,463/y <span style="font-weight:450;color:var(--ink-soft)">· −42.5% versus Scenario A</span></p>
+          </li>
+          <li>
+            <p class="kicker">Stage 2 · GICM</p>
+            <h3>Game-theoretical Integrated Cogeneration Model</h3>
+            <p>Three-hub cooperative industrial park. Coalitions are costed, then the gain is shared by Shapley value and nucleolus.</p>
+            <p class="figure-cost">RM 12,497,362/y <span style="font-weight:450;color:var(--ink-soft)">· Base C7, cooperation benefit RM 281,567/y</span></p>
+          </li>
+          <li>
+            <p class="kicker">Stage 3 · BCF</p>
+            <h3>Blockchain-enabled Cogeneration Framework</h3>
+            <p>The grand coalition settles peer-to-peer exchange on a Stableswap pool, with TNB balancing the park.</p>
+            <p class="figure-cost">RM 12,523,074.57/y <span style="font-weight:450;color:var(--ink-soft)">· TNB-balanced main case, +0.21% versus GICM</span></p>
+          </li>
+        </ol>
+        <p class="fine">Scenario definitions, sensitivities and the reproduction steps are on the <a href="gams-supplementary/">GAMS supplementary page</a>. The pool’s bonding curve is on the <a href="stableswap/">Stableswap simulator</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>Zhi Xin (Alex) Tay · Universiti Teknologi Malaysia · Supervisor: Assoc. Prof. Lim Jeng Shiun</p>
+      <p><em>A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration in Malaysia.</em> Computational appendix, package v4, 11 December 2026.</p>
+    </div>
+  </footer>
+</body>
+</html>
