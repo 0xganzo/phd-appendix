@@ -29,7 +29,7 @@
     <div class="wrap">
       <p class="kicker">Interactive appendix</p>
       <h1>Stableswap simulator</h1>
-      <p class="lede">The settlement stage of the thesis prices peer-to-peer electricity on a two-token Stableswap pool. ElecToken is the energy reserve <em>x</em>. MyrToken is the currency reserve <em>y</em>. Amplification <em>A</em> sets how wide the near-parity shelf is before the curve bends into the tails. The equations are the thesis invariant, Eq. 4.34 (Eq. 7). The <a href="../gams-supplementary/#bcf">BCF model</a> uses <em>A</em> = 25.</p>
+      <p class="lede">The settlement stage of the thesis prices peer-to-peer electricity on a two-token Stableswap pool. ElecToken is the energy reserve <em>x</em>. MyrToken is the currency reserve <em>y</em>. Amplification <em>A</em> sets how wide the near-parity shelf is before the curve bends into the tails. The equations are the thesis invariant, Eq. (4.40) (Eq. 7). The <a href="../gams-supplementary/#bcf">BCF model</a> uses <em>A</em> = 25.</p>
 
       <div class="workbench">
         <div class="controls">
@@ -111,11 +111,11 @@
             <div class="field">
               <div class="field-label">
                 <label for="peg-input">Peg price, RM/kWh</label>
-                <input id="peg-input" type="number" min="0.01" step="any" inputmode="decimal" value="0.287">
+                <input id="peg-input" type="number" min="0.01" step="any" inputmode="decimal" value="0.29275">
               </div>
               <div class="peg-choices">
-                <button type="button" data-peg="0.287" aria-pressed="true">E2 peg 0.287</button>
-                <button type="button" data-peg="0.29275" aria-pressed="false">BCF peg 0.29275</button>
+                <button type="button" data-peg="0.29275" aria-pressed="true">RP4 peg 0.29275 (from Jul 2025)</button>
+                <button type="button" data-peg="0.287" aria-pressed="false">Old E2 peg 0.287 (pre-Jul 2025)</button>
               </div>
             </div>
 
@@ -181,7 +181,7 @@
         </div>
 
         <div class="stage">
-          <p class="fallback" id="plot-fallback" hidden>The chart library did not load. The swap figures still follow Eq. 4.34.</p>
+          <p class="fallback" id="plot-fallback" hidden>The chart library did not load. The swap figures still follow Eq. (4.40).</p>
 
           <figure class="figure">
             <div class="figure-head">
@@ -193,7 +193,7 @@
 
           <section class="card math" aria-labelledby="math-title">
             <h2 id="math-title">The invariant</h2>
-            <p class="eq-no">Thesis Eq. 4.34 · Eq. 7 · n = 2</p>
+            <p class="eq-no">Thesis Eq. (4.40) · Eq. 7 · n = 2</p>
             <div class="formula" aria-label="4 A times (x plus y) plus D equals 4 A D plus D cubed over 4 x y">
               <span>4<em>A</em>(<em>x</em> + <em>y</em>) + <em>D</em></span>
               <span>=</span>
@@ -217,20 +217,20 @@
               </span>
               <span>× <em>P</em><sub>peg</sub></span>
             </div>
-            <p id="residual" class="residual">Live residual of Eq. 4.34 at this pool: —</p>
+            <p id="residual" class="residual">Live residual of Eq. (4.40) at this pool: —</p>
             <p>Stableswap mixes two simpler pools. Constant sum, <em>x</em> + <em>y</em> = <em>D</em>, has no slippage and can be drained to a corner. Constant product, <em>xy</em> = (<em>D</em>/2)<sup>2</sup>, never gives the last token away and slips as soon as the pool moves. Large <em>A</em> keeps a wide shelf of nearly constant price around <em>x</em> = <em>y</em> = <em>D</em>/2, then bends into the constant-product tails. As <em>A</em> falls toward zero the invariant itself becomes that constant product.</p>
             <ul>
               <li><strong>x</strong> — ElecToken reserve, in kWh. A sale into the pool increases <em>x</em>.</li>
               <li><strong>y</strong> — MyrToken reserve, solved from the invariant.</li>
               <li><strong>D</strong> — invariant, the equilibrium supply. The thesis pool opens at <em>x</em><sub>0</sub> = <em>y</em><sub>0</sub> = <em>D</em>/2 = 3,025.2 when <em>D</em> = 6,050.4.</li>
               <li><strong>A</strong> — amplification. The BCF runs use 25.</li>
-              <li><strong>Peg</strong> — 0.287 RM/kWh is the E2 average. The BCF peg is the RP4 average, (0.3132 + 0.2723) / 2 = 0.29275 RM/kWh. The peg scales ringgit. It does not move the curve.</li>
+              <li><strong>Peg</strong> — 0.29275 RM/kWh is the current TNB Fourth Regulatory Period (RP4) tariff average, effective from 1 July 2025: (0.3132 + 0.2723) / 2 = 0.29275 RM/kWh. The BCF model uses this peg. 0.287 RM/kWh is the old TNB Tariff E2 average, from before the July 2025 RP4 revision, kept for comparison. The peg scales ringgit. It does not move the curve.</li>
               <li><strong>Slippage</strong> — execution rate against the pre-trade spot. <strong>Spot versus peg</strong> is the post-trade marginal price against the peg.</li>
             </ul>
             <div class="credits">
               <p><strong>Zhi Xin Tay</strong></p>
               <p>PhD thesis, Universiti Teknologi Malaysia. Supervisor: Assoc. Prof. Lim Jeng Shiun.</p>
-              <p>Token convention and the marginal price follow the thesis (Eq. 4.34 and Eq. 7). The derivative presentation also follows <a href="https://miguelmota.com/blog/understanding-stableswap-curve/" rel="noopener noreferrer">Miguel Mota, Understanding StableSwap</a>.</p>
+              <p>Token convention and the marginal price follow the thesis (Eq. (4.40) and Eq. 7). The derivative presentation also follows <a href="https://miguelmota.com/blog/understanding-stableswap-curve/" rel="noopener noreferrer">Miguel Mota, Understanding StableSwap</a>.</p>
             </div>
           </section>
         </div>

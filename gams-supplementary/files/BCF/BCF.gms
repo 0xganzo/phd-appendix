@@ -36,7 +36,7 @@ and the GICM use the same data, tariff, day types and unit model; only the settl
    minimum and maximum hourly aggregate electricity demand of the coalition over both day types, and
    D = minSOLP + maxSOLP (equilibrium supply), so SOLP0 = D/2 is the balanced point of the bonding curve.
 9. [NEW] Post-processing of the bonding curves (Table 4.13): for the hourly ElecToken balance x, the
-   MyrToken balance y of the Stableswap invariant (A = 25, Eq. 4.34, solved in closed form), of the CPMM
+   MyrToken balance y of the Stableswap invariant (A = 25, Eq. (4.40), solved in closed form), of the CPMM
    (x*y = (D/2)^2) and of the CSMM (x + y = D). The original Table 4.13 Stableswap column was D - x (linear).
 10. [NEW] Option --pool=open: pool limits 0 <= SOLP <= D (no stable-region limits), used to show the
    corner equilibrium of a constant-price (CSMM-like) pool. Default --pool=stable.
