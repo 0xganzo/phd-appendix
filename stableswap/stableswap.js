@@ -1,7 +1,7 @@
 /**
  * Stableswap simulator for the Tay PhD appendix.
  *
- * Two-token invariant, thesis Eq. (4.40) (Eq. 7):
+ * Two-token invariant, thesis Eq. (4.40):
  *   4 A (x + y) + D = 4 A D + D^3 / (4 x y)
  *
  * Closed form used by BCF.gms:
@@ -324,7 +324,7 @@
       toImageButtonOptions: { filename: "stableswap-bonding-curve", format: "png", scale: 2 }
     });
 
-    let caption = "Figure 1. Bonding curves at the current invariant D. The three pools meet at the balanced opening x = y = D/2. The tangent is the marginal price of the live Stableswap state.";
+    let caption = "Bonding curves at the current invariant D. The three pools meet at the balanced opening x = y = D/2. The tangent is the marginal price of the live Stableswap state.";
     if (p.y > yHi) {
       caption += " The live Stableswap and constant-product reserves are above the frame. Constant sum still meets the corner inside it.";
     }

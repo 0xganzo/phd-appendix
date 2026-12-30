@@ -9,6 +9,7 @@ The site is static HTML, CSS and JavaScript. GitHub Pages serves it from the rep
 - https://0xganzo.github.io/phd-appendix/
 - https://0xganzo.github.io/phd-appendix/gams-supplementary/
 - https://0xganzo.github.io/phd-appendix/stableswap/
+- https://0xganzo.github.io/phd-appendix/sepolia-transactions/
 
 ## Repository
 
@@ -16,6 +17,7 @@ The site is static HTML, CSS and JavaScript. GitHub Pages serves it from the rep
 - `gams-supplementary/` — portal for the OCM, GICM and BCF models, datasets and run instructions
 - `gams-supplementary/files/` — the models and datasets (`OCM/`, `GICM/`, `BCF/`, `README.txt`, and `GAMS_Supplementary_Package.zip`)
 - `stableswap/` — Stableswap simulator
+- `sepolia-transactions/` — full hashes of the smart contract test transactions, linked to the Sepolia block explorer
 - `assets/academic.css` — shared stylesheet
 - `.nojekyll` — stops Jekyll from rewriting the site
 
@@ -30,4 +32,4 @@ After this branch is on `main`:
 3. Branch: `main`. Folder: `/ (root)`.
 4. Save.
 
-The three URLs above are the published appendix. The first request after enabling Pages can take a minute to appear.
+The four URLs above are the published appendix. The first request after enabling Pages can take a minute to appear.

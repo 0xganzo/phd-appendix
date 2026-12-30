@@ -1,42 +1,25 @@
 $title Optimal Cogeneration Model (OCM)
 $onText
-Changelog:
-20/11/2026
-
-1. RP4 electricity tariff (TNB, effective 1 Jul 2025 - 31 Dec 2027) included:
-   Co-Generator, Non-Domestic Medium Voltage ToU.
-   - Energy: peak 0.3132 RM/kWh, off-peak 0.2723 RM/kWh.
-   - Peak window 14:00-22:00, Monday-Friday only (pt = t15*t22, assuming t1 = 00:00-01:00).
-   - Capacity 30.19 + Network 66.87 RM/kW/month on peak-period MD (replaces E2 MD 37 RM/kW/month).
-   - Standby 14.00 RM/kW/month on installed CHP capacity.
-   - Retail charge RM 200/month.
-2. Two representative day types: weekday (wd) and weekend/public holiday (we).
-   Operating costs are weighted by DWD and DWE days (FinancialData sheet); unit sizing is shared.
-3. Standby charge now based on total installed CHP capacity (previously max single-type CHP output).
-4. CHP III (c3) added to the candidate set.
-5. Bat_on and TES_on declared Binary; MD and MCHP declared Positive.
-6. Monthly demand, standby and retail charges annualised with x12 directly (DOM removed).
-7. All scenarios solved in one run:
-   A  = grid + boilers only
-   B  = A + CHP
-   C  = B + battery + TES
-   S1 = C, electricity energy tariff +25%
-   S2 = C, natural gas tariff +25%
-   S3 = C, social carbon cost +25%
-8. Results reported as annual values (RM/y) per scenario.
-9. ESS discharge binaries linked to Bat_on/TES_on (grid5, grid6), so no discharge flag is reported when storage is not installed.
-10. Unused MINLP solver option removed.
-11. Uses HiGHS instead of CPLEX for personal academic license use.
-(11/12/2026) - changes marked "*" in the code
-12. [CHANGE] Transformers removed (set tr, Transformer sheet, n_tr, out_tr, Eg_tr, investment, O&M, equations
-    eb7, unit1-unit3, unit13, result r_tr). Replaced by a fixed grid interface with efficiency GIeff = 0.98
-    (Grid sheet): delivered electricity Ep1 = GIeff x Eg (eb2). No capacity limit and no cost. The energy
-    charge, the MD (capacity + network charges) and the grid carbon cost are metered on the full import Eg.
-13. [CHANGE] Demand columns: electricity De = Angizeh et al. (2020) Industrial-Pharmaceutical hours 1-24;
-    heat Dh = frozen NORMINV series (previously the other way round). Cost data unchanged.
-14. [CHANGE] Clean input file OCM_input.xlsx with only the data read by the model and explicit GDXXRW
-    ranges; optional include file for runs without GDXXRW: gams OCM.gms --datainc=OCM_data.inc
-Input file: OCM_input.xlsx
+Optimal Cogeneration Model (OCM)
+Mixed-integer linear program (MILP) for the design and hourly operation of one
+stand-alone industrial energy hub. Candidate technologies: grid supply, boilers
+(b1-b3), CHP units (c1-c3), battery and thermal energy storage (ESS).
+Two representative day types: weekday (wd) and weekend/public holiday (we).
+Operating costs are weighted by the number of days of each type (DWD, DWE);
+unit sizing is shared. The electricity tariff is the TNB RP4 Co-Generator tariff
+(peak window 14:00-22:00, Monday-Friday). Grid supply passes through a fixed
+grid interface with efficiency GIeff.
+All six scenarios are solved in one run:
+  A  = grid + boilers only
+  B  = A + CHP
+  C  = B + battery + TES
+  S1 = C, electricity energy tariff +25%
+  S2 = C, natural gas tariff +25%
+  S3 = C, social carbon cost +25%
+Results are annual values (RM/y) per scenario.
+Solver: HiGHS, optcr = 0.
+Input file: OCM_input.xlsx (Excel and GDXXRW), or the include file:
+  gams OCM.gms --datainc=OCM_data.inc
 $offText
 option mip = HiGHS;
 option optcr = 0;
@@ -63,7 +46,7 @@ Sets
     b       'boiler'            / b1*b3     /
     c       'chp'               / c1*c3     /
 ;
-*[14] data from include file (Linux runs) or from Excel via GDXXRW (Windows)
+* data from include file (Linux runs) or from Excel via GDXXRW (Windows)
 $ifThen set datainc
 $include %datainc%
 $else
@@ -163,7 +146,7 @@ Equation
 *objective function (RM/y)
 obj1.. TAC =e= CRF*TIC + TOM + TUC + TCC;
 *financial
-*[12] no transformer investment or O&M (fixed grid interface, no cost)
+* no investment or O&M for the fixed grid interface
 fin1.. TIC =e= sum(b, b_data(b,'IC')*n_b(b)) + sum(c, chp_data(c,'IC')*n_chp(c)) + Bat_IC*Bat_on + TES_IC*TES_on;
 fin2.. TOM =e= sum(d, w(d)*( sum((b,t), b_data(b,'OMC')*out_b(b,d,t)) + sum((c,t), chp_data(c,'OMC')*(out_chpe(c,d,t)+out_chph(c,d,t))) ));
 *RP4: energy charge + (capacity + network) on peak MD + standby on CHP capacity + retail
@@ -179,7 +162,7 @@ grid5(d,t).. Bat_on =g= IEdch(d,t);
 grid6(d,t).. TES_on =g= IHdch(d,t);
 *energy balance
 eb1(d,t).. De(d,t) + Ech(d,t) =e= Edch(d,t) + Ep1(d,t) + Ep2(d,t);
-*[12] fixed grid interface: delivered electricity = GIeff x grid import
+* fixed grid interface: delivered electricity = GIeff x grid import
 eb2(d,t).. Ep1(d,t) =e= grid('GIeff')*Eg(d,t);
 eb3(d,t).. sum(c, out_chpe(c,d,t)) =e= Ep2(d,t);
 eb4(d,t).. Dh(d,t) + Hch(d,t) =e= Hdch(d,t) + Hp1(d,t) + Hp2(d,t);

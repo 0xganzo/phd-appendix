@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PhD Thesis Appendix · Tay · Universiti Teknologi Malaysia</title>
-  <meta name="description" content="Computational appendix for Zhi Xin Tay’s PhD thesis at Universiti Teknologi Malaysia: verified GAMS models for OCM, GICM and BCF, and an interactive Stableswap simulator.">
+  <meta name="description" content="Computational appendix for Zhi Xin Tay’s PhD thesis at Universiti Teknologi Malaysia: GAMS models for OCM, GICM and BCF, and an interactive Stableswap simulator.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/academic.css">
 </head>
@@ -28,7 +28,7 @@
     <div class="wrap">
       <p class="kicker">Computational appendix</p>
       <h1>A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration</h1>
-      <p class="lede">Verified GAMS models for a three-stage cogeneration framework, together with an interactive simulator for the Stableswap pool that settles the final stage.</p>
+      <p class="lede">GAMS models for a three-stage cogeneration framework, together with an interactive simulator for the Stableswap pool that settles the final stage.</p>
 
       <dl class="meta">
         <div>
@@ -45,7 +45,7 @@
         </div>
         <div>
           <dt>Package</dt>
-          <dd>11 Dec 2026</dd>
+          <dd>30 Dec 2026</dd>
         </div>
       </dl>
 
@@ -53,7 +53,7 @@
         <a class="portal" href="gams-supplementary/">
           <span class="portal-index">01</span>
           <h2>GAMS models, datasets and reproducibility</h2>
-          <p>OCM, GICM and BCF source, workbooks and include files. Read the code in the browser, or download the verified bundle.</p>
+          <p>OCM, GICM and BCF source, workbooks and include files. Read the code in the browser, or download the bundle.</p>
           <span class="portal-go">Open the supplementary files</span>
         </a>
         <a class="portal" href="stableswap/">
@@ -62,12 +62,18 @@
           <p>The two-token invariant of the settlement stage. Compare bonding curves, price a swap, and load the thesis presets.</p>
           <span class="portal-go">Open the simulator</span>
         </a>
+        <a class="portal" href="sepolia-transactions/">
+          <span class="portal-index">03</span>
+          <h2>Smart contract transactions</h2>
+          <p>Full transaction hashes of the smart contract tests in Table 4.12, each linked to its record on the Sepolia block explorer.</p>
+          <span class="portal-go">Open the transaction list</span>
+        </a>
       </section>
 
       <section aria-labelledby="framework-title">
         <div class="section-head">
           <h2 id="framework-title">Three-stage framework</h2>
-          <p>Macro-level cogeneration is built in three stages. Each stage is a GAMS mixed-integer linear program. The figures are the verified annual costs (11 December 2026, GAMS 54.7, HiGHS, optcr = 0), in ringgit per year.</p>
+          <p>Macro-level cogeneration is built in three stages. Each stage is a GAMS mixed-integer linear program. The OCM figure is the result of the 11 December 2026 run (GAMS 54.7, HiGHS, optcr = 0). The GICM and BCF figures are results of the revised models solved with HiGHS at optcr = 0 (30 December 2026). All figures are in ringgit per year.</p>
         </div>
         <ol class="stages">
           <li>
@@ -79,14 +85,14 @@
           <li>
             <p class="kicker">Stage 2 · GICM</p>
             <h3>Game-theoretical Integrated Cogeneration Model</h3>
-            <p>Three-hub cooperative industrial park. Coalitions are costed, then the gain is shared by Shapley value and nucleolus.</p>
-            <p class="figure-cost">RM 12,497,362/y <span style="font-weight:450;color:var(--ink-soft)">· Base C7, cooperation benefit RM 281,567/y</span></p>
+            <p>Three-hub cooperative industrial park. Coalitions are costed, then the gain is shared by the weighted max-lambda allocation (Eq. 2.15–2.18), with an optional core-constrained variant.</p>
+            <p class="figure-cost">RM 12,521,237.63/y <span style="font-weight:450;color:var(--ink-soft)">· Base C7, cooperation benefit RM 257,690.68/y</span></p>
           </li>
           <li>
             <p class="kicker">Stage 3 · BCF</p>
             <h3>Blockchain-enabled Cogeneration Framework</h3>
             <p>The grand coalition settles peer-to-peer exchange on a Stableswap pool, with TNB balancing the park.</p>
-            <p class="figure-cost">RM 12,523,074.57/y <span style="font-weight:450;color:var(--ink-soft)">· TNB-balanced main case, +0.21% versus GICM</span></p>
+            <p class="figure-cost">RM 12,523,074.57/y <span style="font-weight:450;color:var(--ink-soft)">· TNB-balanced main case, +0.015% versus GICM</span></p>
           </li>
         </ol>
         <p class="fine">Scenario definitions, sensitivities and the reproduction steps are on the <a href="gams-supplementary/">GAMS supplementary page</a>. The pool’s bonding curve is on the <a href="stableswap/">Stableswap simulator</a>.</p>
@@ -97,7 +103,7 @@
   <footer class="foot">
     <div class="wrap">
       <p>Zhi Xin Tay · Universiti Teknologi Malaysia · Supervisor: Assoc. Prof. Lim Jeng Shiun</p>
-      <p><em>A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration.</em> Computational appendix, 11 December 2026.</p>
+      <p><em>A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration.</em> Computational appendix, 30 December 2026.</p>
     </div>
   </footer>
 </body>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Contract Test Transactions (Sepolia) · Tay PhD Appendix</title>
+  <meta name="description" content="Full transaction hashes of the smart contract test transactions in Table 4.12 of Zhi Xin Tay’s PhD thesis, with links to the Sepolia block explorer.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/academic.css">
+  <style>
+    table.files.tx { min-width: 860px; }
+    .tx .hash { font-family: var(--mono); font-size: 0.8rem; overflow-wrap: anywhere; word-break: break-all; }
+    .tx .hash a { color: var(--teal-ink); }
+    .tx .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .addr-list { list-style: none; padding: 0; margin: 0.5rem 0 1.5rem; }
+    .addr-list li { margin: 0.35rem 0; }
+    .addr-list .hash { font-family: var(--mono); font-size: 0.85rem; overflow-wrap: anywhere; word-break: break-all; }
+    @media (max-width: 640px) {
+      table.files.tx { min-width: 0; }
+      .tx thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .tx, .tx tbody, .tx tr, .tx td { display: block; width: 100%; }
+      .tx tr { padding: 0.6rem 0; border-bottom: 1px solid var(--line, #ddd); }
+      .tx td { white-space: normal; border: 0; padding: 0.2rem 0; }
+      .tx td::before { content: attr(data-label); display: block; font-size: 0.75rem; color: var(--ink-soft); }
+      .tx .num { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="../">
+        <span class="brand-kicker">Universiti Teknologi Malaysia</span>
+        <span class="brand-name">PhD Thesis Appendix</span>
+      </a>
+      <nav class="nav" aria-label="Appendix">
+        <a href="../">Overview</a>
+        <a href="../gams-supplementary/">GAMS models</a>
+        <a href="../stableswap/">Stableswap</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content">
+    <div class="wrap">
+      <div class="page-intro">
+        <p class="kicker">Supplementary records</p>
+        <h1>Smart contract test transactions (Sepolia)</h1>
+        <p>These are the smart contract test transactions summarised in Table 4.12 of <em>A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration</em>. The gas used is independent of the date of the test. Each transaction hash links to its record on the Sepolia block explorer.</p>
+      </div>
+
+      <h2 class="block">Transactions</h2>
+      <div class="table-wrap">
+        <table class="files tx">
+          <thead>
+            <tr>
+              <th scope="col">Transaction</th>
+              <th scope="col">Transaction hash</th>
+              <th scope="col">Block</th>
+              <th scope="col">Timestamp (UTC)</th>
+              <th scope="col">Gas used</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Transaction" class="name">Minting of ElecToken</td>
+              <td data-label="Transaction hash" class="hash"><a href="https://sepolia.etherscan.io/tx/0x06694ae385c23342560a3d63add8e963c48aa50018571243db2bde45439d52bc" target="_blank" rel="noopener">0x06694ae385c23342560a3d63add8e963c48aa50018571243db2bde45439d52bc</a></td>
+              <td data-label="Block" class="num">2,577,559</td>
+              <td data-label="Timestamp (UTC)" class="num">29 Dec 2022, 16:14:12</td>
+              <td data-label="Gas used" class="num">2,025,298</td>
+            </tr>
+            <tr>
+              <td data-label="Transaction" class="name">Minting of MyrToken</td>
+              <td data-label="Transaction hash" class="hash"><a href="https://sepolia.etherscan.io/tx/0xf2095ab5a9777751f9486b7e075dcd7c62727c2627741f303fdf0f7127cb4e9c" target="_blank" rel="noopener">0xf2095ab5a9777751f9486b7e075dcd7c62727c2627741f303fdf0f7127cb4e9c</a></td>
+              <td data-label="Block" class="num">2,577,561</td>
+              <td data-label="Timestamp (UTC)" class="num">29 Dec 2022, 16:14:36</td>
+              <td data-label="Gas used" class="num">2,025,262</td>
+            </tr>
+            <tr>
+              <td data-label="Transaction" class="name">Creation of Stableswap HFMM</td>
+              <td data-label="Transaction hash" class="hash"><a href="https://sepolia.etherscan.io/tx/0x91496d0817f5bf4892bdbce89345e26201b698eeaeb66970e727debed8ddedc6" target="_blank" rel="noopener">0x91496d0817f5bf4892bdbce89345e26201b698eeaeb66970e727debed8ddedc6</a></td>
+              <td data-label="Block" class="num">2,577,564</td>
+              <td data-label="Timestamp (UTC)" class="num">29 Dec 2022, 16:15:24</td>
+              <td data-label="Gas used" class="num">2,599,948</td>
+            </tr>
+            <tr>
+              <td data-label="Transaction" class="name">P2P trading</td>
+              <td data-label="Transaction hash" class="hash"><a href="https://sepolia.etherscan.io/tx/0x4c8aa8baaf807e962bed6f61f8afb9b18720c8bcf25deb4374528ae27b0a619c" target="_blank" rel="noopener">0x4c8aa8baaf807e962bed6f61f8afb9b18720c8bcf25deb4374528ae27b0a619c</a></td>
+              <td data-label="Block" class="num">2,577,777</td>
+              <td data-label="Timestamp (UTC)" class="num">29 Dec 2022, 17:01:12</td>
+              <td data-label="Gas used" class="num">106,640</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">The P2P trade swapped 10,000 ELEC for 9,962.12 MYR. Gas used is in units of gas.</p>
+
+      <h2>Contract addresses</h2>
+      <ul class="addr-list">
+        <li>ElecToken: <a class="hash" href="https://sepolia.etherscan.io/address/0xc6040011590aa073c273f23d200cf0bf457df27f" target="_blank" rel="noopener">0xc6040011590aa073c273f23d200cf0bf457df27f</a></li>
+        <li>MyrToken: <a class="hash" href="https://sepolia.etherscan.io/address/0x0c50ca5cd22e8d8c64d385f4999722d2175031e1" target="_blank" rel="noopener">0x0c50ca5cd22e8d8c64d385f4999722d2175031e1</a></li>
+        <li>Stableswap pool: <a class="hash" href="https://sepolia.etherscan.io/address/0x2135898b46cfd3911d68854082f026b450e4656d" target="_blank" rel="noopener">0x2135898b46cfd3911d68854082f026b450e4656d</a></li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p>Zhi Xin Tay · Universiti Teknologi Malaysia · Supervisor: Assoc. Prof. Lim Jeng Shiun</p>
+      <p><em>A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration.</em> Computational appendix.</p>
+    </div>
+  </footer>
+</body>
+</html>

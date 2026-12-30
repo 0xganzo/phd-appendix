@@ -29,7 +29,7 @@
     <div class="wrap">
       <p class="kicker">Interactive appendix</p>
       <h1>Stableswap simulator</h1>
-      <p class="lede">The settlement stage of the thesis prices peer-to-peer electricity on a two-token Stableswap pool. ElecToken is the energy reserve <em>x</em>. MyrToken is the currency reserve <em>y</em>. Amplification <em>A</em> sets how wide the near-parity shelf is before the curve bends into the tails. The equations are the thesis invariant, Eq. (4.40) (Eq. 7). The <a href="../gams-supplementary/#bcf">BCF model</a> uses <em>A</em> = 25.</p>
+      <p class="lede">The settlement stage of the thesis prices peer-to-peer electricity on a two-token Stableswap pool. ElecToken is the energy reserve <em>x</em>. MyrToken is the currency reserve <em>y</em>. Amplification <em>A</em> sets how wide the near-parity shelf is before the curve bends into the tails. The equations are the thesis invariant, Eq. (4.40). The <a href="../gams-supplementary/#bcf">BCF model</a> uses <em>A</em> = 25.</p>
 
       <div class="workbench">
         <div class="controls">
@@ -188,12 +188,12 @@
               <h2>Bonding curves</h2>
             </div>
             <div id="plot2d" class="plot" role="img" aria-label="Bonding curve comparison"></div>
-            <figcaption id="cap2d">Figure 1. Stableswap against constant product and constant sum.</figcaption>
+            <figcaption id="cap2d">Stableswap against constant product and constant sum.</figcaption>
           </figure>
 
           <section class="card math" aria-labelledby="math-title">
             <h2 id="math-title">The invariant</h2>
-            <p class="eq-no">Thesis Eq. (4.40) · Eq. 7 · n = 2</p>
+            <p class="eq-no">Thesis Eq. (4.40) · n = 2</p>
             <div class="formula" aria-label="4 A times (x plus y) plus D equals 4 A D plus D cubed over 4 x y">
               <span>4<em>A</em>(<em>x</em> + <em>y</em>) + <em>D</em></span>
               <span>=</span>
@@ -221,7 +221,7 @@
             <p>Stableswap mixes two simpler pools. Constant sum, <em>x</em> + <em>y</em> = <em>D</em>, has no slippage and can be drained to a corner. Constant product, <em>xy</em> = (<em>D</em>/2)<sup>2</sup>, never gives the last token away and slips as soon as the pool moves. Large <em>A</em> keeps a wide shelf of nearly constant price around <em>x</em> = <em>y</em> = <em>D</em>/2, then bends into the constant-product tails. As <em>A</em> falls toward zero the invariant itself becomes that constant product.</p>
             <ul>
               <li><strong>x</strong> — ElecToken reserve, in kWh. A sale into the pool increases <em>x</em>.</li>
-              <li><strong>y</strong> — MyrToken reserve, solved from the invariant.</li>
+              <li><strong>y</strong> — MyrToken reserve, in RM at the peg, solved from the invariant.</li>
               <li><strong>D</strong> — invariant, the equilibrium supply. The thesis pool opens at <em>x</em><sub>0</sub> = <em>y</em><sub>0</sub> = <em>D</em>/2 = 3,025.2 when <em>D</em> = 6,050.4.</li>
               <li><strong>A</strong> — amplification. The BCF runs use 25.</li>
               <li><strong>Peg</strong> — 0.29275 RM/kWh is the current TNB Fourth Regulatory Period (RP4) tariff average, effective from 1 July 2025: (0.3132 + 0.2723) / 2 = 0.29275 RM/kWh. The BCF model uses this peg. 0.287 RM/kWh is the old TNB Tariff E2 average, from before the July 2025 RP4 revision, kept for comparison. The peg scales ringgit. It does not move the curve.</li>
@@ -230,7 +230,7 @@
             <div class="credits">
               <p><strong>Zhi Xin Tay</strong></p>
               <p>PhD thesis, Universiti Teknologi Malaysia. Supervisor: Assoc. Prof. Lim Jeng Shiun.</p>
-              <p>Token convention and the marginal price follow the thesis (Eq. (4.40) and Eq. 7). The derivative presentation also follows <a href="https://miguelmota.com/blog/understanding-stableswap-curve/" rel="noopener noreferrer">Miguel Mota, Understanding StableSwap</a>.</p>
+              <p>Token convention and the marginal price follow the thesis (Eq. (4.40)). The derivative presentation also follows <a href="https://miguelmota.com/blog/understanding-stableswap-curve/" rel="noopener noreferrer">Miguel Mota, Understanding StableSwap</a>.</p>
             </div>
           </section>
 <h2>Citation</h2>
@@ -238,7 +238,7 @@
 <details class="card" open>
   <summary><h2 style="display: inline-block; margin: 0;">Reference</h2></summary>
   <div class="field">
-    <pre class="cite-block" id="cite-prose">Tay, Z. X. (2026). Supplementary GAMS models, input datasets, and Stableswap simulator for "A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration in Malaysia" (PhD thesis, Universiti Teknologi Malaysia; supervisor: Assoc. Prof. Lim Jeng Shiun). Computational appendix, 11 December 2026. https://0xganzo.github.io/phd-appendix/</pre>
+    <pre class="cite-block" id="cite-prose">Tay, Z. X. (2026). Supplementary GAMS models, input datasets, and Stableswap simulator for "A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration" (PhD thesis, Universiti Teknologi Malaysia; supervisor: Assoc. Prof. Lim Jeng Shiun). Computational appendix, 30 December 2026. https://0xganzo.github.io/phd-appendix/</pre>
     <div class="cite-actions">
       <button class="btn small" type="button" data-copy="cite-prose">Copy reference</button>
     </div>
@@ -250,10 +250,10 @@
   <div class="field">
     <pre class="cite-block" id="cite-bib">@misc{tay2026cogenerationappendix,
   author      = {Tay, Zhi Xin},
-  title       = {Supplementary {GAMS} Models, Input Datasets, and {Stableswap} Simulator for {A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration in Malaysia}},
+  title       = {Supplementary {GAMS} Models, Input Datasets, and {Stableswap} Simulator for {A Comprehensive Framework to Design and Optimise Macro-Level Cogeneration}},
   year        = {2026},
   institution = {Universiti Teknologi Malaysia},
-  note        = {PhD thesis computational appendix. Supervisor: Assoc. Prof. Lim Jeng Shiun. 11 December 2026.},
+  note        = {PhD thesis computational appendix. Supervisor: Assoc. Prof. Lim Jeng Shiun. 30 December 2026.},
   url         = {https://0xganzo.github.io/phd-appendix/}
 }</pre>
     <div class="cite-actions">
@@ -269,7 +269,7 @@
   <footer class="foot">
     <div class="wrap">
       <p>Zhi Xin Tay · Universiti Teknologi Malaysia · Supervisor: Assoc. Prof. Lim Jeng Shiun</p>
-      <p>Two-token Stableswap, <em>A</em> = 25 in the verified BCF runs. Try the weekday and corner presets.</p>
+      <p>Two-token Stableswap, <em>A</em> = 25 in the BCF runs. Try the weekday and corner presets.</p>
     </div>
   </footer>
 

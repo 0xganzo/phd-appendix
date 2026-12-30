@@ -1,79 +1,48 @@
 $title Blockchain-enabled Cogeneration Framework (BCF): GICM grand coalition with a Stableswap liquidity pool
 $onText
-Changelog:
-Origin: the original BCF model ("OCM with Stableswap invariant AMM", OCMTable.xlsx, CPLEX, one 24 h day,
-former E2 tariff). The BCF is built on the finalised GICM (GICM.gms), so that the BCF
-and the GICM use the same data, tariff, day types and unit model; only the settlement of the exchanges differs.
-(03/12/2026) - changes marked "*[n]" in the code
-1. [CHANGE] Base model = GICM.gms (RP4 tariff per hub, weekday/weekend day types weighted by
-   DWD/DWE days, MD metered on grid import only, standby on installed CHP capacity, retail charge, ESS
-   cycling per day type, HiGHS, optcr = 0). Input file GICMTable_RP4.xlsx (same GDXXRW ranges), or
-   --datainc=BCF_data.inc for runs without GDXXRW. Solved for the Base grand coalition C7 with CHP
-   (EH1 2.0, EH2 1.5, EH3 1.0), the optimal coalition of the GICM.
-2. [FIX] Pool balance (Eq. 4.35). The original solp1 added the grid supply of the hubs, Eg(t) = sum Eg_(eh,t),
-   to the pool balance, although the same Eg_ was already delivered to the hubs through their grid connection
-   (unit1) and paid at the TNB tariff (fin5). The grid energy was therefore counted twice: once in the hub
-   energy balance and once as ElecTokens that the hubs could buy again from the pool. Grid supply is a
-   bilateral TNB supply to each hub and is not traded through the pool, so Eg is removed from the pool
-   balance: SOLP(d,t) = SOLP(d,t-1) + Teff*sum(eh, Eexp) - sum(eh, Eimp).
-3. [FIX] Pool imports are no longer included in the MD of a hub (original grid2: MD >= Eimp_). MD is
-   metered on TNB grid import only, as in the GICM (P2P exchange not metered by TNB).
-4. [NEW] Inter-park efficiency Teff (0.95) applied to the pool exchange as in the GICM: one ElecToken is
-   minted for each kWh delivered (Teff*Eexp), so the seller bears the loss.
-5. [CHANGE] Carry-over pool (main case, as in the original BCF): the ElecTokens are a virtual ledger, so tokens
-   deposited in one hour can be withdrawn in a later hour of the same day. SOLP(d,t) carries over the 24 h within
-   minSOLP..maxSOLP, starts at the balanced point SOLP0 = D/2 and is fixed back to D/2 at t24 of each day type
-   (SOLP.fx(d,'t24') = SOLP0, as SOLPE.fx('t24') = SOLPE_0 in the original). The net exchange of a day is therefore
-   zero in tokens (Teff*sum Eexp = sum Eimp over the day), no surplus is sold to the Single Buyer and the pool
-   account of item 7 is zero. The physical delivery is handled by the shared inter-park network/grid connection.
-6. [CHANGE] Pegged price LPTariff = RP4 average of the peak and off-peak energy rates,
-   (0.3132 + 0.2723)/2 = RM 0.29275/kWh (previously RM 0.287/kWh, AveTariff/AveTariffSale of the E2 data).
-   One price is used for buying and selling (no spread).
-7. [hourly sensitivity only] Pool account: with --balance=hourly the day may end above D/2; the surplus Esb(d) is sold
-   to the Single Buyer at the SMP (NEDA price taker, 2025 average RM 0.2030/kWh) and the pool account
-   (LPTariff - SMP)*Esb is part of the coalition TAC. Zero in the carry-over main case.
-8. [CHANGE] Pool limits from the data instead of the LiquidityPool sheet: minSOLP and maxSOLP are the
-   minimum and maximum hourly aggregate electricity demand of the coalition over both day types, and
-   D = minSOLP + maxSOLP (equilibrium supply), so SOLP0 = D/2 is the balanced point of the bonding curve.
-9. [NEW] Post-processing of the bonding curves (Table 4.13): for the hourly ElecToken balance x, the
-   MyrToken balance y of the Stableswap invariant (A = 25, Eq. (4.40), solved in closed form), of the CPMM
-   (x*y = (D/2)^2) and of the CSMM (x + y = D). The original Table 4.13 Stableswap column was D - x (linear).
-10. [NEW] Option --pool=open: pool limits 0 <= SOLP <= D (no stable-region limits), used to show the
-   corner equilibrium of a constant-price (CSMM-like) pool. Default --pool=stable.
-11. [CHANGE] Gas fees of the smart contracts are not in the TAC (reported separately, Table 4.12).
-12. [CHANGE] HiGHS, optcr = 0, reslim = 1e6 (original: CPLEX, default gap).
-13. Results per hub and park (RM/y), hourly results per day type, pool results r_lp, summary r_bcf.
-14. [-> switch in ] Hourly balance of the pool exchange, --balance=hourly (default --balance=carry): in each hour the
-   coalition can buy from the pool at most the electricity delivered to it in that hour,
-   Teff*sum(Eexp) - sum(Eimp) >= 0; SOLP at t24 is free and Esb(d) = SOLP(d,'t24') - D/2 is sold at the SMP.
-   Reported as a sensitivity only (no carry-over of tokens between hours).
-(03/12/2026): item 5 and 14 above; --netting replaced by --balance; the pool account is only active with --balance=hourly.
-(11/12/2026) - changes marked "*[n]" in the code
-15. [CHANGE] Transformers removed (set tr, Transformer sheet, n_tr, out_tr, Eg_tr, investment, O&M, equations
-    eb7, unit1-unit3, unit13, tr entries of r_select), as in GICM.gms. Fixed grid interface with
-    efficiency GIeff = 0.98 (Grid sheet): Ep1 = GIeff x Eg (eb2); no capacity limit, no cost; energy charge,
-    MD and grid carbon metered on the full import Eg. Inter-park efficiency Teff = 0.95 unchanged.
-16. [CHANGE] Same input data as GICM.gms (heat demand = the user's frozen Excel values, EH1 scaled
-    by 2.0/2.5 for the Base case). Clean input file BCF_input.xlsx; include file for runs without
-    GDXXRW: --datainc=BCF_data.inc. SMP is read from the Grid sheet (grid('SMP') = 0.2030 RM/kWh, 2025
-    average SMP, Energy Commission Performance Booklet 2025, p. 7).
-17. [NEW] Main case --balance=tnb (default): carry-over token ledger (item 5) plus explicit TNB balancing of
-    the park in every hour (lp7): Teff*sum(eh, Eexp) + GIeff*EbI = sum(eh, Eimp) + EbX.
-    EbI = balancing import of the park from TNB (metered kWh; GIeff x EbI delivered), EbX = export of the
-    park surplus to the Single Buyer at the SMP. One park-level TNB account: energy charge TE x EbI,
-    capacity + network charges on its own peak-window MD (MDb >= EbI(wd, t15..t22), lp8), retail charge
-    RM 200/month, grid carbon on EbI (fin12); export credit SMP x EbX (fin11). BALE (fin11) is added to the
-    TUC and BALC (fin12) to the TCC of the coalition. Because the ledger closes at D/2 every day,
-    sum_t EbX = GIeff x sum_t EbI over each day type. For the individual-rationality check, the balancing
-    cost BAL = BALE + BALC is allocated to the hubs in proportion to their annual pool withdrawals
-    (sum w x Eimp), reported as r_obj(eh,'BALalloc') and r_obj(eh,'TACincBAL').
-18. [LABEL] --balance=carry: carry-over ledger without physical balancing (main case). Relaxed
-    settlement: lower bound on the TAC of --balance=tnb (upper bound on the saving); comparison only.
-    --balance=hourly (item 14) is unchanged and remains the hourly-balance sensitivity.
-19. [NEW] Unknown --balance values abort. Result files: r_bcf adds the flags TNB and GIeff, EbI/EbX/MDb and
-    the cost terms of the TNB account (BAL_energy, BAL_SMPcredit, BAL_MD, BAL_retail, BAL_carbon, BAL) and a
-    check SimultIX_kWh (simultaneous import and export, expected 0); r_lp adds EbI and EbX per hour.
-Input file: BCF_input.xlsx
+Blockchain-enabled Cogeneration Framework (BCF): GICM grand coalition with a
+Stableswap liquidity pool.
+The BCF is built on the GICM (GICM.gms) and uses the same data, tariff, day
+types and unit model; only the settlement of the exchanges differs. It is
+solved for the Base grand coalition C7 with CHP (EH1 2.0, EH2 1.5, EH3 1.0).
+Pool balance (Eq. 4.35): SOLP(d,t) = SOLP(d,t-1) + Teff*sum(eh, Eexp)
+- sum(eh, Eimp). Grid supply is a bilateral TNB supply to each hub and is not
+traded through the pool. MD is metered on TNB grid import only.
+Inter-park efficiency Teff (0.95): one ElecToken is minted for each kWh
+delivered (Teff*Eexp), so the seller bears the loss.
+Pegged price LPTariff = RP4 average of the peak and off-peak energy rates,
+(0.3132 + 0.2723)/2 = RM 0.29275/kWh. One price is used for buying and
+selling (no spread). Pool trades are settled at the pegged price (Eq. 4.37).
+Pool limits (Eq. 4.36): minSOLP and maxSOLP are the minimum and maximum
+hourly aggregate electricity demand of the coalition over both day types, and
+D = minSOLP + maxSOLP, so SOLP0 = D/2 is the balanced point.
+--balance=tnb (default, main case): carry-over token ledger plus explicit TNB
+  balancing of the park in every hour (lp7):
+  Teff*sum(eh, Eexp) + GIeff*EbI = sum(eh, Eimp) + EbX.
+  The ledger carries over within minSOLP..maxSOLP, starts at D/2 and is fixed
+  back to D/2 at t24 of each day type. EbI = balancing import of the park from
+  TNB, EbX = export of the park surplus to the Single Buyer at the SMP.
+  One park-level TNB account: energy charge, capacity + network charges on its
+  own peak-window MD, retail charge, grid carbon on EbI, export credit on EbX.
+  For the individual-rationality check, the balancing cost BAL = BALE + BALC
+  is allocated to the hubs in proportion to their annual pool withdrawals.
+--balance=carry: carry-over ledger without physical balancing. Relaxed
+  settlement: lower bound on the TAC of --balance=tnb (upper bound on the
+  saving); comparison only.
+--balance=hourly: in each hour the coalition can buy from the pool at most the
+  electricity delivered to it in that hour; SOLP at t24 is free and
+  Esb(d) = SOLP(d,'t24') - D/2 is sold to the Single Buyer at the SMP
+  (grid('SMP') = 0.2030 RM/kWh, 2025 average SMP). Hourly-balance sensitivity.
+--pool=open: pool limits 0 <= SOLP <= D (no stable-region limits).
+  Default --pool=stable.
+Unknown --balance values abort.
+Post-processing of the bonding curves (Table 4.13): for the hourly ElecToken
+balance x, the MyrToken balance y of the Stableswap invariant (A = 25,
+Eq. (4.40)), of the CPMM and of the CSMM.
+Gas fees of the smart contracts are not in the TAC (reported separately,
+Table 4.12).
+Solver: HiGHS, optcr = 0, reslim = 1e6.
+Input file: BCF_input.xlsx, or --datainc=BCF_data.inc for runs without GDXXRW.
 $offText
 option mip = HiGHS;
 option optcr = 0;
@@ -124,21 +93,21 @@ $gdxin
 ;
 $endIf
 $if not set pool $set pool stable
-*[17] main case: carry-over ledger + explicit TNB balancing (--balance=tnb)
+* main case: carry-over ledger + explicit TNB balancing (--balance=tnb)
 $if not set balance $set balance tnb
 
 Scalar
     SOCE_0, SOCH_0          'initial state of EES'
     CRF                     'capital recovery factor'
     MPY                     'months per year'   /12/
-*[6] RP4 average energy rate; [16] average SMP 2025 from the Grid sheet; Stableswap amplification
+* RP4 average energy rate; average SMP 2025 from the Grid sheet; Stableswap amplification
     LPTariff                'pegged price of ElecToken, RM/kWh'
     SMP                     'export price to the Single Buyer (2025 average SMP), RM/kWh'
     Aamp                    'amplification coefficient A'                                    /25/
     minSOLP, maxSOLP, Dpool 'pool limits and equilibrium supply D, tokens (kWh)'
     SOLP0                   'balanced point D/2'
     hourly                  '1 = hourly balance sensitivity (--balance=hourly), 0 = carry-over of tokens within the day' /0/
-    tnb                     '[17] 1 = carry-over ledger + TNB balancing of the park (--balance=tnb, main case)' /0/
+    tnb                     '1 = carry-over ledger + TNB balancing of the park (--balance=tnb, main case)' /0/
 ;
 Parameters
     w(d)            'days per year of each day type'
@@ -158,14 +127,14 @@ TNG(t)       = tariff(t,'TariffNG');
 SMP          = grid('SMP');
 abort$(SMP <= 0) 'Grid: SMP missing or zero';
 abort$(grid('GIeff') <= 0 or grid('GIeff') > 1) 'Grid: GIeff missing or out of range';
-*[6] peg = RP4 average of the weekday peak and off-peak energy rates
+* peg = RP4 average of the weekday peak and off-peak energy rates
 LPTariff = (smax(t, TE('wd',t)) + smin(t, TE('wd',t)))/2;
-*[8] pool limits from the aggregate hourly electricity demand of the coalition
+* pool limits from the aggregate hourly electricity demand of the coalition
 minSOLP = smin((d,t), sum(eh, De(eh,d,t)));
 maxSOLP = smax((d,t), sum(eh, De(eh,d,t)));
 Dpool   = minSOLP + maxSOLP;
 SOLP0   = Dpool/2;
-*[1] four boilers of each type per hub, as in the GICM Base case
+* four boilers of each type per hub, as in the GICM Base case
 b_data(b,'MaxUnit') = 4;
 $ifThen "%balance%" == "hourly"
 hourly = 1;
@@ -182,9 +151,9 @@ Variable
     TAC                                                                     'objective, RM/y'
     TIC_(eh), TIC, TOM_(eh), TOM, TUC_(eh), TUC, TCC_(eh), TCC, TAC_(eh)    'financial'
     Etariff(eh), NGtariff(eh)                                               'grid'
-    POOL                                                                    '[7] net cost of the pool account, RM/y'
-    BALE                                                                    '[17] TNB balancing account: energy, MD and retail charges less SMP credit, RM/y'
-    BALC                                                                    '[17] TNB balancing account: carbon cost of the balancing import, RM/y'
+    POOL                                                                    'net cost of the pool account, RM/y'
+    BALE                                                                    'TNB balancing account: energy, MD and retail charges less SMP credit, RM/y'
+    BALC                                                                    'TNB balancing account: carbon cost of the balancing import, RM/y'
 ;
 Positive Variable
     MD(eh)          'peak-period maximum demand, kW'
@@ -193,10 +162,10 @@ Positive Variable
     SOCE(eh,d,t), Ech(eh,d,t), Edch(eh,d,t), SOCH(eh,d,t), Hch(eh,d,t), Hdch(eh,d,t)                                                    'ESS balance'
     Eexp(eh,d,t), Eimp(eh,d,t)                                                                                                          'sold to / bought from the pool'
     SOLP(d,t)       'ElecToken balance of the pool (state of liquidity pool), tokens = kWh'
-    Esb(d)          '[5] net export of the day sold to the Single Buyer at reset, kWh/d'
-    EbI(d,t)        '[17] TNB balancing import of the park (metered), kWh'
-    EbX(d,t)        '[17] export of the park surplus to the Single Buyer at the SMP, kWh'
-    MDb             '[17] peak-period maximum demand of the park balancing account, kW'
+    Esb(d)          'net export of the day sold to the Single Buyer at reset, kWh/d'
+    EbI(d,t)        'TNB balancing import of the park (metered), kWh'
+    EbX(d,t)        'export of the park surplus to the Single Buyer at the SMP, kWh'
+    MDb             'peak-period maximum demand of the park balancing account, kW'
     out_b(eh,b,d,t), out_chpe(eh,c,d,t), out_chph(eh,c,d,t), NG2_b(eh,b,d,t), NG1_chp(eh,c,d,t)   'unit balance'
 ;
 Integer Variable
@@ -208,7 +177,7 @@ Binary Variable
     IEexp(eh,d,t), IEimp(eh,d,t)                                            'pool trading decision'
 ;
 
-*ESS bounds (end-of-day SOC fixed after .up/.lo, as in GICM [15])
+*ESS bounds (end-of-day SOC fixed after .up/.lo, as in GICM)
 SOCE_0=ees_data('Bat','LimitRatio')*ees_data('Bat','Max')
 ;SOCE.up(eh,d,t)=ees_data('Bat','Max')
 ;SOCE.lo(eh,d,t)=ees_data('Bat','LimitRatio')*ees_data('Bat','Max')
@@ -222,15 +191,15 @@ SOCE_0=ees_data('Bat','LimitRatio')*ees_data('Bat','Max')
 ;Hdch.up(eh,d,t)=ees_data('TES','LimitRatio')*ees_data('TES','Max')
 ;SOCH.fx(eh,d,'t24')=SOCH_0
 ;
-*[8] [10] pool limits (Eq. 4.36): stable region of the bonding curve, or 0..D (open pool)
+* pool limits (Eq. 4.36): stable region of the bonding curve, or 0..D (open pool)
 $ifThen "%pool%" == "open"
 SOLP.lo(d,t) = 0;        SOLP.up(d,t) = Dpool;
 $else
 SOLP.lo(d,t) = minSOLP;  SOLP.up(d,t) = maxSOLP;
 $endIf
-*carry-over: the pool returns to the balanced point at the end of each day type (original SOLPE.fx('t24') = SOLPE_0)
+*carry-over: the pool returns to the balanced point at the end of each day type
 if(not hourly, SOLP.fx(d,'t24') = SOLP0; Esb.fx(d) = 0);
-*[17] TNB balancing only in the main case
+* TNB balancing only in the main case
 if(not tnb, EbI.fx(d,t) = 0; EbX.fx(d,t) = 0; MDb.fx = 0);
 
 Equation
@@ -243,16 +212,16 @@ Equation
     unit4, unit5, unit6, unit7, unit8, unit9, unit10, unit11, unit12, unit14, unit15
 ;
 obj1.. TAC =e= CRF*TIC + TOM + TUC + TCC;
-*[15] no transformer investment or O&M (fixed grid interface, no cost)
+* no investment or O&M for the fixed grid interface
 fin1(eh).. TIC_(eh) =e= sum(b, b_data(b,'IC')*n_b(eh,b)) + sum(c, chp_data(c,'IC')*n_chp(eh,c)) + ees_data('Bat','IC')*Bat_on(eh) + ees_data('TES','IC')*TES_on(eh);
 fin2.. TIC =e= sum(eh, TIC_(eh));
 fin3(eh).. TOM_(eh) =e= sum(d, w(d)*( sum((b,t), b_data(b,'OMC')*out_b(eh,b,d,t)) + sum((c,t), chp_data(c,'OMC')*(out_chpe(eh,c,d,t)+out_chph(eh,c,d,t))) ));
 fin4.. TOM =e= sum(eh, TOM_(eh));
-*[4] [6] Eq. (4.37): pool trades settled at the pegged price; the seller is paid for the delivered kWh
+* Eq. (4.37): pool trades settled at the pegged price; the seller is paid for the delivered kWh
 fin5(eh).. TUC_(eh) =e= Etariff(eh) + NGtariff(eh) + sum((d,t), w(d)*LPTariff*(Eimp(eh,d,t) - grid('Teff')*Eexp(eh,d,t)));
-*[7] pool account (hourly sensitivity only; zero in the carry-over case)
+* pool account (hourly sensitivity only; zero in the carry-over case)
 fin10.. POOL =e= hourly*sum(d, w(d)*(LPTariff - SMP)*Esb(d));
-*[17] TNB balancing account of the park (zero unless --balance=tnb)
+* TNB balancing account of the park (zero unless --balance=tnb)
 fin11.. BALE =e= tnb*( sum((d,t), w(d)*(TE(d,t)*EbI(d,t) - SMP*EbX(d,t)))
                      + MPY*( MDb*(grid('Cap') + grid('Net')) + grid('Retail') ) );
 fin12.. BALC =e= tnb*sum((d,t), w(d)*EbI(d,t)*fd('GridCO2'));
@@ -260,7 +229,7 @@ fin6.. TUC =e= sum(eh, TUC_(eh)) + POOL + BALE;
 fin7(eh).. TCC_(eh) =e= sum((d,t), w(d)*(Eg(eh,d,t)*fd('GridCO2') + NG(eh,d,t)*fd('NGCO2')));
 fin8.. TCC =e= sum(eh, TCC_(eh)) + BALC;
 fin9(eh).. TAC_(eh) =e= CRF*TIC_(eh) + TOM_(eh) + TUC_(eh) + TCC_(eh);
-*grid (RP4, per hub); [3] MD on TNB grid import only
+*grid (RP4, per hub); MD on TNB grid import only
 grid1(eh,pt).. MD(eh) =g= Eg(eh,'wd',pt);
 grid2(eh).. MCHP(eh) =e= sum(c, n_chp(eh,c)*chp_data(c,'Max'));
 grid3(eh).. Etariff(eh) =e= sum((d,t), w(d)*TE(d,t)*Eg(eh,d,t)) + MPY*( MD(eh)*(grid('Cap') + grid('Net')) + MCHP(eh)*grid('Stdby') + grid('Retail') );
@@ -271,7 +240,7 @@ grid7(eh,d,t).. Bat_on(eh) =g= IEdch(eh,d,t);
 grid8(eh,d,t).. TES_on(eh) =g= IHdch(eh,d,t);
 *energy balance
 eb1(eh,d,t).. De(eh,d,t) + Ech(eh,d,t) + Eexp(eh,d,t) =e= Edch(eh,d,t) + Ep1(eh,d,t) + Ep2(eh,d,t) + Eimp(eh,d,t);
-*[15] fixed grid interface: delivered electricity = GIeff x grid import
+* fixed grid interface: delivered electricity = GIeff x grid import
 eb2(eh,d,t).. Ep1(eh,d,t) =e= grid('GIeff')*Eg(eh,d,t);
 eb3(eh,d,t).. sum(c, out_chpe(eh,c,d,t)) =e= Ep2(eh,d,t);
 eb4(eh,d,t).. Dh(eh,d,t) + Hch(eh,d,t) =e= Hdch(eh,d,t) + Hp1(eh,d,t) + Hp2(eh,d,t);
@@ -289,16 +258,16 @@ ess5(eh,d,t).. SOCH(eh,d,t) =e= SOCH_0$(ord(t)=1) + SOCH(eh,d,t-1)$(ord(t)>1) + 
 ess6(eh,d,t).. Hdch(eh,d,t) =l= ees_data('TES','LimitRatio')*ees_data('TES','Max')*IHdch(eh,d,t);
 ess7(eh,d,t).. Hch(eh,d,t) =l= ees_data('TES','LimitRatio')*ees_data('TES','Max')*IHch(eh,d,t);
 ess8(eh,d,t).. IHch(eh,d,t) + IHdch(eh,d,t) =l= 1;
-*[2] [4] [5] liquidity pool, Eq. (4.35); limits Eq. (4.36) as bounds on SOLP; SOLP(t24) = D/2 (carry-over)
+* liquidity pool, Eq. (4.35); limits Eq. (4.36) as bounds on SOLP; SOLP(t24) = D/2 (carry-over)
 lp1(d,t).. SOLP(d,t) =e= SOLP0$(ord(t)=1) + SOLP(d,t-1)$(ord(t)>1) + sum(eh, grid('Teff')*Eexp(eh,d,t)) - sum(eh, Eimp(eh,d,t));
 lp2(d).. Esb(d) =e= SOLP(d,'t24') - SOLP0;
 lp3(eh,d,t).. Eexp(eh,d,t) =l= 1000000*IEexp(eh,d,t);
 lp4(eh,d,t).. Eimp(eh,d,t) =l= 1000000*IEimp(eh,d,t);
 lp5(eh,d,t).. IEimp(eh,d,t) + IEexp(eh,d,t) =l= 1;
-*[14] hourly sensitivity (--balance=hourly): in every hour the electricity bought from the pool cannot exceed the
+* hourly sensitivity (--balance=hourly): in every hour the electricity bought from the pool cannot exceed the
 *electricity delivered to it; the hourly surplus is credited at the daily reset (sold to the SB at the SMP)
 lp6(d,t)$hourly.. sum(eh, grid('Teff')*Eexp(eh,d,t)) - sum(eh, Eimp(eh,d,t)) =g= 0;
-*[17] main case (--balance=tnb): physical balance of the exchange in every hour, closed by the TNB account
+* main case (--balance=tnb): physical balance of the exchange in every hour, closed by the TNB account
 lp7(d,t)$tnb.. sum(eh, grid('Teff')*Eexp(eh,d,t)) + grid('GIeff')*EbI(d,t) =e= sum(eh, Eimp(eh,d,t)) + EbX(d,t);
 lp8(pt)$tnb..  MDb =g= EbI('wd',pt);
 *Unit
@@ -323,8 +292,8 @@ Parameter
     r_bcf(*)            'BCF summary'
     r_lp(d,t,*)         'pool results per hour'
     r_elec(eh,d,t,*), r_heat(eh,d,t,*), r_select(eh,*,*)
-    xS, aq, bq          '[9] closed-form Stableswap balance'
-    EimpTot             '[17] annual pool withdrawals of the park, kWh/y'
+    xS, aq, bq          'closed-form Stableswap balance'
+    EimpTot             'annual pool withdrawals of the park, kWh/y'
 ;
 Set objcol 'park totals' / GridEnergy, NGcost, Pool, MDcharge, StdbyCap, StdbyCharge, Retail, Eg_MWh, Eimp_MWh, Eexp_MWh, NG_MWh /;
 r_bcf('ModelStat') = BCF.modelstat;  r_bcf('SolveStat') = BCF.solvestat;
@@ -336,7 +305,7 @@ r_bcf('minSOLP') = minSOLP;  r_bcf('maxSOLP') = maxSOLP;  r_bcf('D') = Dpool;  r
 r_bcf('Esb_wd') = Esb.l('wd');  r_bcf('Esb_we') = Esb.l('we');
 r_bcf('Esb_MWh') = sum(d, w(d)*Esb.l(d))/1000;
 r_bcf('SMPrevenue') = sum(d, w(d)*SMP*Esb.l(d));
-*[17] TNB balancing account of the park
+* TNB balancing account of the park
 r_bcf('EbI_MWh')     = sum((d,t), w(d)*EbI.l(d,t))/1000;
 r_bcf('EbX_MWh')     = sum((d,t), w(d)*EbX.l(d,t))/1000;
 r_bcf('MDb')         = MDb.l;
@@ -373,7 +342,7 @@ r_obj(eh,'CO2_t')       = sum((d,t), w(d)*(Eg.l(eh,d,t)*fd('GridCO2Coe') + NG.l(
 r_obj('Park',objcol)    = sum(eh, r_obj(eh,objcol));
 r_obj('Park','CO2_t')   = sum(eh, r_obj(eh,'CO2_t')) + r_bcf('EbI_CO2_t');
 r_obj('Park','PoolAccount') = POOL.l;
-*[17] balancing cost allocated to the hubs in proportion to their annual pool withdrawals
+* balancing cost allocated to the hubs in proportion to their annual pool withdrawals
 EimpTot = sum((eh,d,t), w(d)*Eimp.l(eh,d,t));
 r_obj(eh,'Eimp_share')$EimpTot = sum((d,t), w(d)*Eimp.l(eh,d,t))/EimpTot;
 r_obj(eh,'BALalloc')  = r_obj(eh,'Eimp_share')*(BALE.l + BALC.l);
@@ -385,7 +354,7 @@ r_obj('Park','EbX_MWh') = r_bcf('EbX_MWh');
 r_obj('Park','MDb')     = MDb.l;
 r_obj('Park','TAC') = TAC.l;
 
-*[9] pool balances under the three bonding curves for the optimised flows (Table 4.13)
+* pool balances under the three bonding curves for the optimised flows (Table 4.13)
 r_lp(d,t,'Eexp')  = sum(eh, Eexp.l(eh,d,t));
 r_lp(d,t,'Eimp')  = sum(eh, Eimp.l(eh,d,t));
 r_lp(d,t,'Net')   = sum(eh, grid('Teff')*Eexp.l(eh,d,t)) - sum(eh, Eimp.l(eh,d,t));
